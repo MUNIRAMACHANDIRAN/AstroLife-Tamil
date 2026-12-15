@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="ta" data-theme="cosmic">
+
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,10 +9,13 @@
   <!-- Google Fonts: Tamil (Noto Sans Tamil, Noto Serif Tamil) + Display/Latin -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
 
-  <link rel="stylesheet" href="styles/main.css?v=20261215" />
+  <link rel="stylesheet" href="styles/main.css?v=20261216" />
 </head>
+
 <body>
   <!-- Animated Cosmic Background Canvas -->
   <canvas id="starfieldCanvas" class="starfield-canvas no-print" aria-hidden="true"></canvas>
@@ -23,20 +27,22 @@
       <div class="brand-lockup">
         <div class="logo-orb" aria-hidden="true">
           <svg viewBox="0 0 64 64" class="logo-mandala-spin">
-            <circle cx="32" cy="32" r="28" fill="none" stroke="url(#goldGrad)" stroke-width="1.6" stroke-dasharray="4 3"/>
-            <polygon points="32,6 54,46 10,46" fill="none" stroke="url(#goldGrad)" stroke-width="1.4"/>
-            <polygon points="32,58 54,18 10,18" fill="none" stroke="url(#goldGrad)" stroke-width="1.4"/>
-            <circle cx="32" cy="32" r="7" fill="url(#goldGrad)" opacity="0.85"/>
+            <circle cx="32" cy="32" r="28" fill="none" stroke="url(#goldGrad)" stroke-width="1.6"
+              stroke-dasharray="4 3" />
+            <polygon points="32,6 54,46 10,46" fill="none" stroke="url(#goldGrad)" stroke-width="1.4" />
+            <polygon points="32,58 54,18 10,18" fill="none" stroke="url(#goldGrad)" stroke-width="1.4" />
+            <circle cx="32" cy="32" r="7" fill="url(#goldGrad)" opacity="0.85" />
             <defs>
               <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stop-color="#fde68a"/>
-                <stop offset="100%" stop-color="#f59e0b"/>
+                <stop offset="0%" stop-color="#fde68a" />
+                <stop offset="100%" stop-color="#f59e0b" />
               </linearGradient>
             </defs>
           </svg>
         </div>
         <div>
-          <div class="brand-name">Astro<span class="gold-text">Life</span> <span class="tamil-badge tamil-serif">அஸ்ட்ரோ லைஃப்</span></div>
+          <div class="brand-name">Astro<span class="gold-text">Life</span> <span class="tamil-badge tamil-serif">அஸ்ட்ரோ
+              லைஃப்</span></div>
           <div class="brand-tagline">திருக்கணித பஞ்சாங்கம் & 100% துல்லிய தமிழ் ஜோதிட மென்பொருள்</div>
         </div>
       </div>
@@ -55,12 +61,17 @@
           🖼️ <span>முகப்பு / அடிக்குறிப்பு</span>
         </button>
 
+        <button type="button" id="btnOpenAdmin" class="btn btn-gold btn-sm hidden" title="நிர்வாகப் பலகை (Admin Only)">
+          🛡️ <span>Admin Panel</span>
+        </button>
+
         <button type="button" id="btnToggleTheme" class="btn btn-ghost btn-sm" title="Theme மாற்றவும்">
           🌓 <span id="themeLabel">Light</span>
         </button>
 
         <div id="userSessionGroup" class="user-session-group">
-          <span id="userBadgePill" class="user-pill" title="தற்போதைய பயனர்">👤 <span id="activeUserName">Astrologer</span></span>
+          <span id="userBadgePill" class="user-pill" title="தற்போதைய பயனர்">👤 <span id="activeUserName">Admin</span>
+            <small id="activeUserRoleTag" class="role-tag">Admin</small></span>
           <button type="button" id="btnSignOut" class="btn btn-danger-ghost btn-sm" title="வெளியேறு (Sign Out)">
             🚪 <span>வெளியேறு (Sign Out)</span>
           </button>
@@ -80,25 +91,27 @@
           <h1 class="hero-title tamil-serif">துல்லிய தமிழ் ஜாதகம் & வாழ்க்கை கணிப்பு</h1>
           <p class="hero-desc">
             பிறந்த தேதி, நேரம் மற்றும் பிறந்த ஊர் விவரங்களை உள்ளிட்டு <strong>"ஜாதகம் கணி"</strong> பொத்தானை அழுத்தவும்.
-            ராசி, நவாம்சம், பஞ்சாங்கம், தசா-புத்தி-அந்தரம், தோஷங்கள், யோகங்கள், கோசார பலன், எண் கணிதம், PDF & WhatsApp பகிர்வு அனைத்தும் ஒரே பக்கத்தில்!
+            ராசி, நவாம்சம், பஞ்சாங்கம், தசா-புத்தி-அந்தரம், தோஷங்கள், யோகங்கள், கோசார பலன், எண் கணிதம், PDF & WhatsApp
+            பகிர்வு அனைத்தும் ஒரே பக்கத்தில்!
           </p>
         </div>
 
         <!-- Animated Sacred Mandala Ornament -->
         <div class="hero-mandala-wrap" aria-hidden="true">
           <svg viewBox="0 0 220 220" class="hero-mandala-svg">
-            <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(251,191,36,0.22)" stroke-width="1" stroke-dasharray="3 5"/>
-            <circle cx="110" cy="110" r="84" fill="none" stroke="rgba(56,189,248,0.25)" stroke-width="1.2"/>
+            <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(251,191,36,0.22)" stroke-width="1"
+              stroke-dasharray="3 5" />
+            <circle cx="110" cy="110" r="84" fill="none" stroke="rgba(56,189,248,0.25)" stroke-width="1.2" />
             <g class="mandala-ring-slow">
-              <circle cx="110" cy="110" r="68" fill="none" stroke="rgba(251,191,36,0.35)" stroke-width="1"/>
-              <circle cx="110" cy="14" r="4" fill="#fbbf24"/>
-              <circle cx="206" cy="110" r="3.5" fill="#38bdf8"/>
-              <circle cx="110" cy="206" r="4" fill="#a78bfa"/>
-              <circle cx="14" cy="110" r="3.5" fill="#ec4899"/>
+              <circle cx="110" cy="110" r="68" fill="none" stroke="rgba(251,191,36,0.35)" stroke-width="1" />
+              <circle cx="110" cy="14" r="4" fill="#fbbf24" />
+              <circle cx="206" cy="110" r="3.5" fill="#38bdf8" />
+              <circle cx="110" cy="206" r="4" fill="#a78bfa" />
+              <circle cx="14" cy="110" r="3.5" fill="#ec4899" />
             </g>
             <g class="mandala-ring-rev">
-              <polygon points="110,28 181,151 39,151" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="1.2"/>
-              <polygon points="110,192 181,69 39,69" fill="none" stroke="rgba(167,139,250,0.45)" stroke-width="1.2"/>
+              <polygon points="110,28 181,151 39,151" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="1.2" />
+              <polygon points="110,192 181,69 39,69" fill="none" stroke="rgba(167,139,250,0.45)" stroke-width="1.2" />
             </g>
             <text x="110" y="116" text-anchor="middle" fill="#fbbf24" font-size="28" class="tamil-serif">ॐ</text>
           </svg>
@@ -142,10 +155,18 @@
             <label for="inpHour">பிறந்த நேரம் — மணி:நிமிடம்:விநாடி *</label>
             <div class="time-row">
               <select id="inpHour12" aria-label="Hour">
-                <option value="1">01</option><option value="2">02</option><option value="3">03</option>
-                <option value="4">04</option><option value="5">05</option><option value="6">06</option>
-                <option value="7">07</option><option value="8">08</option><option value="9">09</option>
-                <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+                <option value="1">01</option>
+                <option value="2">02</option>
+                <option value="3">03</option>
+                <option value="4">04</option>
+                <option value="5">05</option>
+                <option value="6">06</option>
+                <option value="7">07</option>
+                <option value="8">08</option>
+                <option value="9">09</option>
+                <option value="10">10</option>
+                <option value="11">11</option>
+                <option value="12">12</option>
               </select>
               <span>:</span>
               <input type="number" id="inpMinute" min="0" max="59" value="30" aria-label="Minute" />
@@ -185,7 +206,9 @@
           <!-- Instant Search Box -->
           <div class="field-group span-2 search-wrap">
             <label for="inpLocSearch">விரைவு ஊர் தேடல் (Search City / District)</label>
-            <input type="text" id="inpLocSearch" placeholder="ஊர் பெயரை தட்டச்சு செய்க... (எ.கா. Madurai, Coimbatore, Jaffna, Dubai, Singapore)" autocomplete="off" />
+            <input type="text" id="inpLocSearch"
+              placeholder="ஊர் பெயரை தட்டச்சு செய்க... (எ.கா. Madurai, Coimbatore, Jaffna, Dubai, Singapore)"
+              autocomplete="off" />
             <div id="locSearchResults" class="search-dropdown hidden"></div>
           </div>
 
@@ -243,14 +266,16 @@
       <div class="action-toolbar glass-card no-print">
         <div class="toolbar-left">
           <button type="button" id="btnBackToEdit" class="btn btn-ghost btn-sm">✏️ விவரம் திருத்து</button>
-          <button type="button" id="btnViewAllToggle" class="btn btn-ghost btn-sm" title="அனைத்து பகுதிகளையும் ஒரே பக்கத்தில் காண்க">
+          <button type="button" id="btnViewAllToggle" class="btn btn-ghost btn-sm"
+            title="அனைத்து பகுதிகளையும் ஒரே பக்கத்தில் காண்க">
             📑 <span id="viewAllLabel">முழு பார்வை (All)</span>
           </button>
         </div>
 
         <div class="toolbar-right">
           <div class="wa-input-group">
-            <input type="tel" id="inpWhatsAppPhone" placeholder="+91 9876543210 (விருப்பம்)" title="WhatsApp எண் (Optional)" />
+            <input type="tel" id="inpWhatsAppPhone" placeholder="+91 9876543210 (விருப்பம்)"
+              title="WhatsApp எண் (Optional)" />
             <button type="button" id="btnSendWhatsApp" class="btn btn-whatsapp">
               <span>📲 WhatsApp அனுப்பு</span>
             </button>
@@ -292,7 +317,8 @@
           <button type="button" class="dash-tab" data-tab="dasa">⏳ தசா - புத்தி - அந்தரம்</button>
           <button type="button" class="dash-tab" data-tab="dosha">🛡️ தோஷம் & யோகம்</button>
           <button type="button" class="dash-tab" data-tab="predictions">🔮 விரிவான பலன்கள் & கோசாரம்</button>
-          <button type="button" class="dash-tab" data-tab="extra">🔢 எண் கணிதம் & பொருத்தம்</button>
+          <button type="button" class="dash-tab" data-tab="babynames">👶 பெயர் சூட்டு & எண் கணிதம்</button>
+          <button type="button" class="dash-tab" data-tab="extra">💍 திருமணப் பொருத்தம்</button>
         </nav>
 
         <!-- TAB 1: Overview, Panchangam, Rasi & Navamsa Charts & Cosmic Wheel -->
@@ -350,7 +376,8 @@
         <!-- TAB 2: Planetary Positions & 12 Bhavas -->
         <div class="tab-panel" data-panel="planets">
           <div class="glass-card">
-            <h3 class="card-section-title tamil-serif">🪐 கிரக பாதசாரம் & வலிமை அட்டவணை (Planetary Positions & Dignity)</h3>
+            <h3 class="card-section-title tamil-serif">🪐 கிரக பாதசாரம் & வலிமை அட்டவணை (Planetary Positions & Dignity)
+            </h3>
             <div class="table-responsive">
               <table class="astro-table" id="grahaTable">
                 <thead>
@@ -425,16 +452,58 @@
           </div>
         </div>
 
-        <!-- TAB 6: Numerology & 10-Porutham Marriage Matching -->
-        <div class="tab-panel" data-panel="extra">
-          <div class="glass-card">
+        <!-- TAB 6: Baby Name Matching (Tamil & English with Meaning) & Numerology -->
+        <div class="tab-panel" data-panel="babynames">
+          <div id="reportModeBanner" class="glass-card report-mode-banner"></div>
+
+          <div id="numerologySectionCard" class="glass-card">
             <h3 class="card-section-title tamil-serif">🔢 எண் கணித பலன் (Numerology)</h3>
             <div id="numerologyGrid" class="numerology-grid"></div>
           </div>
 
+          <div id="birthStarNameBanner" class="glass-card"></div>
+
+          <div id="babyNamesCard" class="glass-card">
+            <div class="card-head">
+              <div>
+                <h3 class="tamil-serif">👶 குழந்தை பெயர் சூட்டுதல் (Baby Name Matching — Tamil &amp; English with
+                  Meaning)</h3>
+                <p class="card-sub-desc" style="margin:4px 0 0">பிறந்த நட்சத்திரப் பாத எழுத்து (Birth Star) மற்றும் எண்
+                  கணித (Numerology) அடிப்படையில் பொருத்தமான பெயர்கள்</p>
+              </div>
+              <div class="baby-filters">
+                <select id="selBabyMode" aria-label="Baby Name Match Mode">
+                  <option value="both">✨ இரண்டும் (Star + Numerology)</option>
+                  <option value="star">🌟 நட்சத்திரப் பெயர் மட்டும் (Birth Star)</option>
+                  <option value="numerology">🔢 எண் கணிதப் பெயர் மட்டும் (Numerology)</option>
+                  <option value="all">📜 அனைத்து பெயர்கள் (All)</option>
+                </select>
+                <select id="selBabyGender" aria-label="Baby Gender">
+                  <option value="all">இருபாலர் (All)</option>
+                  <option value="boy">ஆண் குழந்தை (Boy)</option>
+                  <option value="girl">பெண் குழந்தை (Girl)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- Custom Baby Name Tester -->
+            <div class="custom-name-tester">
+              <input type="text" id="inpTestBabyName"
+                placeholder="சொந்தப் பெயரைச் சோதிக்கவும் (எ.கா. Kavin, Yazhini, Aarav)..." />
+              <button type="button" id="btnTestBabyName" class="btn btn-primary btn-sm">🔍 பெயர் பொருத்தம் பார்</button>
+              <div id="customBabyNameResult" class="custom-name-result hidden"></div>
+            </div>
+
+            <div id="babyNamesGrid" class="baby-names-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 7: 10-Porutham Marriage Matching -->
+        <div class="tab-panel" data-panel="extra">
           <div class="glass-card no-print-compact">
             <h3 class="card-section-title tamil-serif">💍 உடனடி திருமணப் பொருத்தம் (10 Porutham Checker)</h3>
-            <p class="card-sub-desc">ஜாதகரின் நட்சத்திரம் தானாகவே நிரப்பப்பட்டுள்ளது. மணமகள் / மணமகன் நட்சத்திரத்தைத் தேர்ந்தெடுத்து 10 பொருத்தங்களைச் சரிபார்க்கவும்.</p>
+            <p class="card-sub-desc">ஜாதகரின் நட்சத்திரம் தானாகவே நிரப்பப்பட்டுள்ளது. மணமகள் / மணமகன் நட்சத்திரத்தைத்
+              தேர்ந்தெடுத்து 10 பொருத்தங்களைச் சரிபார்க்கவும்.</p>
             <div class="porutham-controls">
               <div class="field-group">
                 <label for="porGirlNak">பெண் நட்சத்திரம் & ராசி</label>
@@ -463,7 +532,8 @@
   </main>
 
   <!-- MODAL 1: Header & Footer Customizer -->
-  <div id="customizerModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="custModalTitle">
+  <div id="customizerModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true"
+    aria-labelledby="custModalTitle">
     <div class="modal-card glass-card">
       <div class="modal-head">
         <h2 id="custModalTitle" class="tamil-serif">🖼️ Header & Footer வடிவமைப்பு (Customise)</h2>
@@ -503,7 +573,8 @@
             <div class="img-preview-row">
               <img id="custHeaderPreview" class="thumb-preview hidden" alt="Header preview" />
               <button type="button" id="btnClearHeaderImg" class="chip-btn">நீக்கு</button>
-              <label class="inline-range">அளவு: <input type="range" id="custHeaderSize" min="36" max="120" value="64" /></label>
+              <label class="inline-range">அளவு: <input type="range" id="custHeaderSize" min="36" max="120"
+                  value="64" /></label>
             </div>
           </div>
 
@@ -514,7 +585,8 @@
             <div class="img-preview-row">
               <img id="custFooterPreview" class="thumb-preview hidden" alt="Footer preview" />
               <button type="button" id="btnClearFooterImg" class="chip-btn">நீக்கு</button>
-              <label class="inline-range">அளவு: <input type="range" id="custFooterSize" min="32" max="110" value="56" /></label>
+              <label class="inline-range">அளவு: <input type="range" id="custFooterSize" min="32" max="110"
+                  value="56" /></label>
             </div>
           </div>
 
@@ -539,7 +611,8 @@
   </div>
 
   <!-- MODAL 2: Saved Horoscopes History -->
-  <div id="historyModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="histModalTitle">
+  <div id="historyModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true"
+    aria-labelledby="histModalTitle">
     <div class="modal-card glass-card modal-sm">
       <div class="modal-head">
         <h2 id="histModalTitle" class="tamil-serif">📜 சேமித்த ஜாதகங்கள்</h2>
@@ -555,26 +628,187 @@
     </div>
   </div>
 
-  <!-- MODAL 3: Sign In Screen (Shown after Sign Out) -->
-  <div id="authOverlay" class="auth-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <!-- MODAL 3: Pre-Report Mode Prompt (Asked before generating report) -->
+  <div id="reportModeModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true"
+    aria-labelledby="modeModalTitle">
+    <div class="modal-card glass-card modal-sm">
+      <div class="modal-head">
+        <h2 id="modeModalTitle" class="tamil-serif">📋 எந்த வகை அறிக்கை வேண்டும்? (Select Report Mode)</h2>
+        <button type="button" class="modal-close" data-close-modal="reportModeModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <p class="card-sub-desc" style="margin-top:0">அறிக்கை உருவாக்கும் முன் நீங்கள் விரும்பும் பகுப்பாய்வு வகையைத்
+          தேர்ந்தெடுக்கவும்:</p>
+        <div class="mode-choices">
+          <label class="mode-choice-card">
+            <input type="radio" name="reportGenMode" value="both" checked />
+            <div>
+              <strong>✨ இரண்டும் + முழு ஜாதகம் (Both Combined — Recommended)</strong>
+              <small>முழு ஜாதகம் + எண் கணிதம் + நட்சத்திரப் பெயர் + தமிழ்/ஆங்கில குழந்தை பெயர்கள் &amp; அர்த்தம்</small>
+            </div>
+          </label>
+          <label class="mode-choice-card">
+            <input type="radio" name="reportGenMode" value="numerology" />
+            <div>
+              <strong>🔢 எண் கணிதப் பெயர் மட்டும் (Numerology Separate)</strong>
+              <small>பிறவி எண், விதி எண், சால்டியன் பெயர் எண் &amp; எண் கணித குழந்தை பெயர்கள் (தமிழ் &amp;
+                ஆங்கிலம்)</small>
+            </div>
+          </label>
+          <label class="mode-choice-card">
+            <input type="radio" name="reportGenMode" value="star" />
+            <div>
+              <strong>🌟 நட்சத்திரப் பெயர் மட்டும் (Birth Star Name Separate)</strong>
+              <small>ஜென்ம நட்சத்திரம், பாத நாம எழுத்துக்கள் &amp; நட்சத்திரப் பெயர்கள் (தமிழ் &amp; ஆங்கிலம்)</small>
+            </div>
+          </label>
+        </div>
+        <div class="field-group" style="margin-top:12px">
+          <label for="modeBabyGender">குழந்தை பாலினம் (Baby Name Filter)</label>
+          <select id="modeBabyGender">
+            <option value="all">அனைத்தும் (Boys &amp; Girls)</option>
+            <option value="boy">ஆண் குழந்தை பெயர்கள் (Boy Names)</option>
+            <option value="girl">பெண் குழந்தை பெயர்கள் (Girl Names)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" class="btn btn-ghost" data-close-modal="reportModeModal">ரத்து (Cancel)</button>
+        <button type="button" id="btnConfirmGenerateMode" class="btn btn-primary">✨ அறிக்கை உருவாக்கு (Generate
+          Report)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Admin Dashboard (Admin-Only User Creation, Role Access Type, Edit, Delete, Password Reset) -->
+  <div id="adminModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true"
+    aria-labelledby="adminModalTitle">
+    <div class="modal-card glass-card modal-xl">
+      <div class="modal-head">
+        <h2 id="adminModalTitle" class="tamil-serif">🛡️ நிர்வாகி பலகை — பயனர் &amp; அணுகல் கட்டுப்பாடு (Admin
+          Dashboard)</h2>
+        <button type="button" class="modal-close" data-close-modal="adminModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="adminStatsRow" class="admin-stats-row"></div>
+
+        <div class="admin-layout">
+          <!-- Add / Edit User Form -->
+          <div class="admin-form-box">
+            <h3 id="adminFormHeading" class="tamil-serif">➕ புதிய பயனர் உருவாக்கு (Create User — Admin Only)</h3>
+            <form id="adminUserForm" class="admin-user-form">
+              <input type="hidden" id="admEditUserId" value="" />
+              <div class="field-group">
+                <label for="admFullName">முழுப் பெயர் (Full Name) *</label>
+                <input type="text" id="admFullName" placeholder="எ.கா. ஸ்ரீ முருகன் ஜோதிடர்" required />
+              </div>
+              <div class="dual-select">
+                <div class="field-group">
+                  <label for="admUsername">பயனர் பெயர் (Username) *</label>
+                  <input type="text" id="admUsername" placeholder="e.g. murugan" required />
+                </div>
+                <div class="field-group" id="admPasswordWrap">
+                  <label for="admPassword">கடவுச்சொல் (Password) *</label>
+                  <input type="password" id="admPassword" placeholder="Min 4 chars" />
+                </div>
+              </div>
+              <div class="dual-select">
+                <div class="field-group">
+                  <label for="admRole">பதவி &amp; அணுகல் வகை (Role Access Type) *</label>
+                  <select id="admRole">
+                    <option value="astrologer">ஜோதிடர் (Astrologer)</option>
+                    <option value="staff">உதவியாளர் (Staff)</option>
+                    <option value="viewer">பார்வையாளர் (Client Viewer)</option>
+                    <option value="admin">நிர்வாகி (Admin)</option>
+                  </select>
+                </div>
+                <div class="field-group">
+                  <label for="admStatus">நிலை (Status)</label>
+                  <select id="admStatus">
+                    <option value="active">செயலில் (Active)</option>
+                    <option value="disabled">முடக்கப்பட்டது (Disabled)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="field-group">
+                <label>பயனர் அணுகல் அனுமதிகள் (Allowed Access — Admin Side Only)</label>
+                <div id="admPermCheckboxes" class="perm-checkbox-grid"></div>
+              </div>
+
+              <div id="adminFormMsg" class="form-error hidden"></div>
+
+              <div class="admin-form-actions">
+                <button type="submit" id="btnAdminSaveUser" class="btn btn-primary btn-sm">💾 பயனரைச் சேமி</button>
+                <button type="button" id="btnAdminCancelEdit" class="btn btn-ghost btn-sm hidden">↺ புதிய பயனர்</button>
+              </div>
+            </form>
+
+            <!-- Inline Password Reset Box -->
+            <div id="admResetPwdBox" class="reset-pwd-box hidden">
+              <h4 class="tamil-serif">🔑 கடவுச்சொல் மீட்டமைப்பு (Password Reset): <span id="admResetTargetName"></span>
+              </h4>
+              <input type="hidden" id="admResetUserId" />
+              <div class="dual-select" style="margin-top:8px">
+                <input type="password" id="admNewPassword" placeholder="புதிய கடவுச்சொல் (New Password)" />
+                <div style="display:flex;gap:6px">
+                  <button type="button" id="btnConfirmPwdReset" class="btn btn-gold btn-sm">மாற்று</button>
+                  <button type="button" id="btnCancelPwdReset" class="btn btn-ghost btn-sm">ரத்து</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Users List Table -->
+          <div class="admin-users-box">
+            <div class="card-head" style="margin-bottom:8px">
+              <h3 class="tamil-serif" style="margin:0;font-size:1rem">👥 பயனர்கள் பட்டியல் (Registered Users)</h3>
+              <input type="text" id="admSearchUsers" placeholder="தேடு..."
+                style="max-width:170px;padding:6px 10px;font-size:0.8rem" />
+            </div>
+            <div class="table-responsive">
+              <table class="astro-table admin-table">
+                <thead>
+                  <tr>
+                    <th>பெயர் / Username</th>
+                    <th>Role Access</th>
+                    <th>அனுமதிகள்</th>
+                    <th>நிலை</th>
+                    <th>செயல்கள்</th>
+                  </tr>
+                </thead>
+                <tbody id="adminUsersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: Sign In Screen (Admin-Created Users Only; No Public Sign-Up) -->
+  <div id="authOverlay" class="auth-overlay hidden no-print" role="dialog" aria-modal="true"
+    aria-labelledby="authTitle">
     <div class="auth-card glass-card">
       <div class="auth-logo">ॐ</div>
       <h2 id="authTitle" class="tamil-serif">AstroLife — உள்நுழைவு (Sign In)</h2>
-      <p class="auth-sub">தங்கள் ஜோதிட மையம் அல்லது தனிப்பட்ட கணக்கில் பாதுகாப்பாக உள்நுழையவும்.</p>
+      <p class="auth-sub">நிர்வாகி (Admin) உருவாக்கிய பயனர் பெயர் மற்றும் கடவுச்சொல்லுடன் உள்நுழையவும்.</p>
       <form id="authForm" class="auth-form">
         <div class="field-group">
-          <label for="authUserName">பயனர் / ஜோதிடர் பெயர் (User Name) *</label>
-          <input type="text" id="authUserName" value="Astrologer" placeholder="எ.கா. ஸ்ரீ அபிராமி ஜோதிடர்" required />
+          <label for="authUserName">பயனர் பெயர் (Username) *</label>
+          <input type="text" id="authUserName" placeholder="e.g. admin" required />
         </div>
         <div class="field-group">
-          <label for="authPin">கடவுச்சொல் / PIN (விருப்பம்)</label>
-          <input type="password" id="authPin" placeholder="•••• (Optional)" />
+          <label for="authPin">கடவுச்சொல் (Password) *</label>
+          <input type="password" id="authPin" placeholder="••••••••" required />
         </div>
+        <div id="authError" class="form-error hidden"></div>
         <div class="auth-actions">
           <button type="submit" id="btnSignIn" class="btn btn-primary" style="width:100%">🔓 உள்நுழைக (Sign In)</button>
-          <button type="button" id="btnGuestSignIn" class="btn btn-ghost" style="width:100%">⚡ விரைவு உள்நுழைவு (Guest Access)</button>
+          <!-- <button type="button" id="btnFillDefaultAdmin" class="btn btn-ghost btn-sm" style="width:100%">🛡️ Default Admin (admin / admin123)</button> -->
         </div>
       </form>
+      <p class="auth-note">குறிப்பு: புதிய பயனர்களை Admin Dashboard மூலம் நிர்வாகி மட்டுமே உருவாக்க முடியும்.</p>
     </div>
   </div>
 
@@ -582,13 +816,16 @@
   <div id="toast" class="toast hidden no-print" role="status"></div>
 
   <!-- Application Scripts (order matters; works cleanly on both HTTP & file://) -->
-  <script src="data/locations.js?v=20261215"></script>
-  <script src="data/astroData.js?v=20261215"></script>
-  <script src="engine/ephemeris.js?v=20261215"></script>
-  <script src="engine/vedic.js?v=20261215"></script>
-  <script src="ui/charts.js?v=20261215"></script>
-  <script src="ui/customizer.js?v=20261215"></script>
-  <script src="ui/sharePrint.js?v=20261215"></script>
-  <script src="ui/app.js?v=20261215"></script>
+  <script src="data/locations.js?v=20261216"></script>
+  <script src="data/astroData.js?v=20261216"></script>
+  <script src="data/babyNames.js?v=20261216"></script>
+  <script src="engine/ephemeris.js?v=20261216"></script>
+  <script src="engine/vedic.js?v=20261216"></script>
+  <script src="ui/admin.js?v=20261216"></script>
+  <script src="ui/charts.js?v=20261216"></script>
+  <script src="ui/customizer.js?v=20261216"></script>
+  <script src="ui/sharePrint.js?v=20261216"></script>
+  <script src="ui/app.js?v=20261216"></script>
 </body>
+
 </html>

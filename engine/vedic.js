@@ -1025,7 +1025,7 @@
     const predictions = generatePredictions(lagnaRasi, moonRasi, moonNak, grahaTable, houseLords, dasa, doshas, yogas, gochara);
     const numerology = computeNumerology(input.name, input.day, input.month, input.year);
 
-    return {
+    const baseChart = {
       input,
       snapshot,
       lagna: {
@@ -1048,6 +1048,187 @@
       predictions,
       numerology
     };
+
+    baseChart.babyNames = matchBabyNames(baseChart, { mode: 'both', gender: input.gender === 'female' ? 'girl' : 'all' });
+    return baseChart;
+  }
+
+  /**
+   * Evaluate Chaldean Numerology harmony for any English Name against Birth & Destiny Numbers
+   */
+  function evaluateNameNumerology(nameEn, birthNum, destinyNum) {
+    const chaldean = {
+      A: 1, I: 1, J: 1, Q: 1, Y: 1,
+      B: 2, K: 2, R: 2,
+      C: 3, G: 3, L: 3, S: 3,
+      D: 4, M: 4, T: 4,
+      E: 5, H: 5, N: 5, X: 5,
+      U: 6, V: 6, W: 6,
+      O: 7, Z: 7,
+      F: 8, P: 8
+    };
+    const reduce = (n) => {
+      let s = n;
+      while (s > 9) s = String(s).split('').reduce((a, b) => a + Number(b), 0);
+      return s;
+    };
+
+    let total = 0;
+    const clean = String(nameEn || '').toUpperCase().replace(/[^A-Z]/g, '');
+    for (let i = 0; i < clean.length; i++) {
+      if (chaldean[clean[i]]) total += chaldean[clean[i]];
+    }
+    const reduced = total > 0 ? reduce(total) : 0;
+
+    const friendsMap = (global.AstroBabyNames && global.AstroBabyNames.NUMBER_FRIENDS) || {};
+    const birthFriends = friendsMap[birthNum] || [birthNum];
+    const destinyFriends = friendsMap[destinyNum] || [destinyNum];
+
+    const birthOk = birthFriends.includes(reduced);
+    const destinyOk = destinyFriends.includes(reduced);
+
+    let level = 'neutral';
+    let labelTa = 'சாதாரண நிலை';
+    let labelEn = 'Neutral';
+    if (birthOk && destinyOk) {
+      level = 'best';
+      labelTa = 'உத்தம எண் பொருத்தம்';
+      labelEn = 'Best Harmony';
+    } else if (birthOk || destinyOk) {
+      level = 'good';
+      labelTa = 'நல்ல எண் பொருத்தம்';
+      labelEn = 'Good Match';
+    }
+
+    return {
+      total,
+      reduced,
+      birthOk,
+      destinyOk,
+      isNumMatch: birthOk || destinyOk,
+      level,
+      labelTa,
+      labelEn,
+      friendlyTargets: Array.from(new Set([...birthFriends.filter((n) => destinyFriends.includes(n)), ...birthFriends])).slice(0, 5)
+    };
+  }
+
+  /**
+   * Check whether a name starts with any of the Nakshatra Pada syllables (Tamil or English phonetic)
+   */
+  function checkStarSyllableMatch(nameEn, nameTa, moonNak) {
+    const BN = global.AstroBabyNames;
+    if (!BN) return { isExactPada: false, isStarMatch: false };
+
+    const nakPadasTa = moonNak.meta.padas || [];
+    const bornSylTa = moonNak.syllable;
+    const nakPadasEn = (BN.NAKSHATRA_EN_PADAS[moonNak.id] || []);
+
+    const enLower = String(nameEn || '').trim().toLowerCase();
+    const taTrim = String(nameTa || '').trim();
+
+    const enMatchPadaIdx = nakPadasEn.findIndex((group) =>
+      group.split(',').some((pref) => enLower.startsWith(pref.trim().toLowerCase()))
+    );
+
+    const taEquiv = {
+      'அ': ['அ', 'ஆ'], 'இ': ['இ', 'ஈ'], 'உ': ['உ', 'ஊ'], 'எ': ['எ', 'ஏ'], 'ஓ': ['ஓ', 'ஒ'],
+      'சு': ['சு', 'சூ'], 'சே': ['சே', 'செ'], 'சோ': ['சோ', 'சொ'], 'சா': ['சா', 'ச'], 'சி': ['சி', 'சீ'],
+      'கா': ['கா', 'க'], 'கி': ['கி', 'கீ'], 'கு': ['கு', 'கூ'], 'கே': ['கே', 'கெ'], 'கோ': ['கோ', 'கொ'],
+      'தா': ['தா', 'த'], 'தி': ['தி', 'தீ'], 'து': ['து', 'தூ'], 'தே': ['தே', 'தெ'], 'தோ': ['தோ', 'தொ'],
+      'பா': ['பா', 'ப'], 'பி': ['பி', 'பீ'], 'பூ': ['பூ', 'பு'], 'பே': ['பே', 'பெ'], 'போ': ['போ', 'பொ'],
+      'மா': ['மா', 'ம'], 'மி': ['மி', 'மீ'], 'மு': ['மு', 'மூ'], 'மே': ['மே', 'மெ'], 'மோ': ['மோ', 'மொ'],
+      'நா': ['நா', 'ந'], 'நி': ['நி', 'நீ'], 'நு': ['நு', 'நூ'], 'நே': ['நே', 'நெ'], 'நோ': ['நோ', 'நொ'],
+      'ரா': ['ரா', 'ர'], 'ரி': ['ரி', 'ரீ'], 'ரு': ['ரு', 'ரூ'], 'ரே': ['ரே', 'ரெ'], 'ரோ': ['ரோ', 'ரொ'],
+      'யா': ['யா', 'ய'], 'யி': ['யி', 'யீ'], 'யு': ['யு', 'யூ'], 'யே': ['யே', 'யெ'], 'யோ': ['யோ', 'யொ'],
+      'வா': ['வா', 'வ'], 'வி': ['வி', 'வீ'], 'வு': ['வு', 'வூ'], 'வே': ['வே', 'வெ'], 'வோ': ['வோ', 'வொ'],
+      'ஹா': ['ஹா', 'ஹ'], 'ஹி': ['ஹி', 'ஹீ'], 'ஹு': ['ஹு', 'ஹூ'], 'ஹே': ['ஹே', 'ஹெ'], 'ஹோ': ['ஹோ', 'ஹொ'],
+      'ஜா': ['ஜா', 'ஜ'], 'ஜி': ['ஜி', 'ஜீ'], 'ஜு': ['ஜு', 'ஜூ'], 'ஜே': ['ஜே', 'ஜெ'], 'ஜோ': ['ஜோ', 'ஜொ'],
+      'ல': ['ல', 'லா'], 'லி': ['லி', 'லீ'], 'லு': ['லு', 'லூ'], 'லே': ['லே', 'லெ'], 'லோ': ['லோ', 'லொ']
+    };
+
+    const matchesTaSyl = (syl) => {
+      if (!taTrim) return false;
+      const alts = taEquiv[syl] || [syl];
+      return alts.some((a) => taTrim.startsWith(a));
+    };
+
+    const isExactTa = matchesTaSyl(bornSylTa);
+    const isAnyTa = nakPadasTa.some((s) => matchesTaSyl(s));
+    const isExactEn = enMatchPadaIdx === (moonNak.pada - 1);
+    const isAnyEn = enMatchPadaIdx !== -1;
+
+    return {
+      isExactPada: isExactTa || isExactEn,
+      isStarMatch: isAnyTa || isAnyEn,
+      matchedPadaNum: isExactTa || isExactEn ? moonNak.pada : (enMatchPadaIdx !== -1 ? enMatchPadaIdx + 1 : null)
+    };
+  }
+
+  /**
+   * Match Baby Names (Tamil & English with Meaning) by Numerology, Birth Star, or Both
+   */
+  function matchBabyNames(chart, options = {}) {
+    const BN = global.AstroBabyNames;
+    if (!BN) return { list: [], luckyNumbers: [], starSyllablesTa: [], starSyllablesEn: [] };
+
+    const mode = options.mode || 'both'; // 'both' | 'numerology' | 'star' | 'all'
+    const gender = options.gender || 'all'; // 'all' | 'boy' | 'girl'
+    const birthNum = chart.numerology.birthNum;
+    const destinyNum = chart.numerology.destinyNum;
+
+    const friendsMap = BN.NUMBER_FRIENDS || {};
+    const bf = friendsMap[birthNum] || [birthNum];
+    const df = friendsMap[destinyNum] || [destinyNum];
+    const luckyNumbers = Array.from(new Set([...bf.filter((n) => df.includes(n)), ...bf]));
+
+    const starSyllablesTa = chart.moonNak.meta.padas || [];
+    const starSyllablesEn = BN.NAKSHATRA_EN_PADAS[chart.moonNak.id] || [];
+
+    const scored = BN.BABY_NAMES
+      .filter((item) => gender === 'all' || item.g === gender)
+      .map((item) => {
+        const numEval = evaluateNameNumerology(item.en, birthNum, destinyNum);
+        const starEval = checkStarSyllableMatch(item.en, item.ta, chart.moonNak);
+
+        let rank = 0;
+        if (starEval.isExactPada) rank += 40;
+        else if (starEval.isStarMatch) rank += 22;
+        if (numEval.level === 'best') rank += 35;
+        else if (numEval.level === 'good') rank += 18;
+
+        return {
+          ...item,
+          numEval,
+          ...starEval,
+          rank
+        };
+      })
+      .filter((item) => {
+        if (mode === 'star') return item.isStarMatch;
+        if (mode === 'numerology') return item.numEval.isNumMatch;
+        if (mode === 'both') return item.isStarMatch || item.numEval.level === 'best';
+        return true;
+      })
+      .sort((a, b) => b.rank - a.rank || a.en.localeCompare(b.en));
+
+    return {
+      list: scored,
+      luckyNumbers,
+      starSyllablesTa,
+      starSyllablesEn,
+      bornPadaTa: chart.moonNak.syllable,
+      bornPadaEn: starSyllablesEn[chart.moonNak.pada - 1] || ''
+    };
+  }
+
+  /**
+   * Evaluate any user-typed Custom Baby Name against the generated chart
+   */
+  function checkCustomBabyName(nameStr, chart) {
+    const numEval = evaluateNameNumerology(nameStr, chart.numerology.birthNum, chart.numerology.destinyNum);
+    const starEval = checkStarSyllableMatch(nameStr, nameStr, chart.moonNak);
+    return { name: nameStr, numEval, ...starEval };
   }
 
   global.AstroVedic = {
@@ -1059,6 +1240,9 @@
     computeGochara,
     computeNumerology,
     computePorutham,
+    evaluateNameNumerology,
+    matchBabyNames,
+    checkCustomBabyName,
     generateHoroscope
   };
 })(window);

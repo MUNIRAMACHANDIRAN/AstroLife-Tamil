@@ -11,16 +11,20 @@
   const C = global.AstroCharts;
   const Cust = global.AstroCustomizer;
   const SP = global.AstroSharePrint;
+  const Admin = global.AstroAdmin;
 
   const HISTORY_KEY = 'astrolife_history_v1';
   const THEME_KEY = 'astrolife_theme_v1';
-  const SESSION_KEY = 'astrolife_session_v1';
 
   let currentChart = null;
+  let currentSession = Admin.loadSession();
   let currentBranding = Cust.loadBranding();
   let tempHeaderImg = currentBranding.headerImage || '';
   let tempFooterImg = currentBranding.footerImage || '';
   let isA4Preview = false;
+  let pendingInput = null;
+  let currentReportMode = 'both';
+  let currentBabyGender = 'all';
 
   const $ = (id) => document.getElementById(id);
 
@@ -288,13 +292,86 @@
     };
   }
 
-  function runGeneration(input, skipLoader = false) {
+  function switchTab(target) {
+    document.body.classList.remove('view-all');
+    $('viewAllLabel').textContent = 'முழு பார்வை (All)';
+    document.querySelectorAll('.dash-tab').forEach((b) => b.classList.toggle('active', b.getAttribute('data-tab') === target));
+    document.querySelectorAll('.tab-panel').forEach((p) => {
+      p.classList.toggle('active', p.getAttribute('data-panel') === target);
+    });
+  }
+
+  function applyReportModeView(mode) {
+    currentReportMode = mode || 'both';
+    const isSep = currentReportMode === 'numerology' || currentReportMode === 'star';
+
+    // Show/hide tabs when viewing separate Numerology or Birth Star report
+    document.querySelectorAll('.dash-tab').forEach((btn) => {
+      const t = btn.getAttribute('data-tab');
+      if (isSep) {
+        btn.style.display = (t === 'babynames') ? '' : 'none';
+      } else {
+        btn.style.display = '';
+      }
+    });
+
+    $('numerologySectionCard').classList.toggle('hidden', currentReportMode === 'star');
+    $('birthStarNameBanner').classList.toggle('hidden', currentReportMode === 'numerology');
+
+    const banner = $('reportModeBanner');
+    if (currentReportMode === 'numerology') {
+      banner.innerHTML = `
+        <div class="mode-banner-row">
+          <div><strong>🔢 எண் கணிதப் பெயர் அறிக்கை (Numerology Separate Report)</strong> — பிறவி எண், விதி எண் &amp; எண் கணிதப் பெயர்கள்</div>
+          <button type="button" id="btnSwitchToFullReport" class="btn btn-gold btn-sm">✨ முழு ஜாதகம் &amp; நட்சத்திரம் காண்க</button>
+        </div>`;
+      banner.classList.remove('hidden');
+      $('selBabyMode').value = 'numerology';
+      switchTab('babynames');
+    } else if (currentReportMode === 'star') {
+      banner.innerHTML = `
+        <div class="mode-banner-row">
+          <div><strong>🌟 நட்சத்திரப் பெயர் அறிக்கை (Birth Star Name Separate Report)</strong> — ஜென்ம நட்சத்திரம், பாத எழுத்து &amp; பெயர்கள்</div>
+          <button type="button" id="btnSwitchToFullReport" class="btn btn-gold btn-sm">✨ முழு ஜாதகம் &amp; எண் கணிதம் காண்க</button>
+        </div>`;
+      banner.classList.remove('hidden');
+      $('selBabyMode').value = 'star';
+      switchTab('babynames');
+    } else {
+      banner.innerHTML = `
+        <div class="mode-banner-row">
+          <div><strong>✨ இரண்டும் சேர்ந்த முழு அறிக்கை (Both: Numerology + Birth Star + Full Horoscope)</strong></div>
+        </div>`;
+      banner.classList.remove('hidden');
+      $('selBabyMode').value = 'both';
+      switchTab('overview');
+    }
+
+    const swBtn = $('btnSwitchToFullReport');
+    if (swBtn) {
+      swBtn.addEventListener('click', () => {
+        applyReportModeView('both');
+        renderBabyNamesGrid(currentChart);
+        SP.renderA4SingleSheet(currentChart, currentBranding, 'both', currentBabyGender);
+        applyPermissionsToUI(currentSession);
+      });
+    }
+  }
+
+  function runGeneration(input, skipLoader = false, reportMode = 'both', babyGender = 'all') {
     const errEl = $('formError');
     errEl.classList.add('hidden');
+    currentReportMode = reportMode;
+    currentBabyGender = babyGender;
 
     const execute = () => {
       currentChart = V.generateHoroscope(input);
+      $('selBabyGender').value = currentBabyGender;
       renderDashboard(currentChart);
+      applyReportModeView(currentReportMode);
+      renderBabyNamesGrid(currentChart);
+      SP.renderA4SingleSheet(currentChart, currentBranding, currentReportMode, currentBabyGender);
+      applyPermissionsToUI(currentSession);
       saveToHistory(input);
       $('inputSection').classList.add('hidden');
       $('resultSection').classList.remove('hidden');
@@ -571,8 +648,58 @@
     // Prefill Porutham Dropdowns with Native's Nakshatra & Rasi
     initPoruthamDefaults(chart);
 
-    // Build A4 Single-Page Print Sheet
-    SP.renderA4SingleSheet(chart, currentBranding);
+    // Birth Star Banner & Baby Name Matching (reuses mMeta from above)
+    const bn = chart.babyNames;
+    $('birthStarNameBanner').innerHTML = `
+      <h3 class="card-section-title tamil-serif">🌟 நட்சத்திரப் பெயர் எழுத்துக்கள் (Birth Star Syllables)</h3>
+      <div class="panchangam-grid">
+        <div class="info-tile"><div class="lbl">ஜென்ம நட்சத்திரம்</div><div class="val">${mMeta.ta} (${chart.moonNak.pada}-ம் பாதம்)</div><div class="sub">${mMeta.en}</div></div>
+        <div class="info-tile"><div class="lbl">பிறந்த பாத எழுத்து (Exact Pada)</div><div class="val">"${chart.moonNak.syllable}" (${bn.bornPadaEn})</div><div class="sub">மிகச் சிறந்த தொடக்க எழுத்து</div></div>
+        <div class="info-tile"><div class="lbl">நட்சத்திர 4 பாத எழுத்துக்கள்</div><div class="val">${mMeta.padas.join(', ')}</div><div class="sub">${bn.starSyllablesEn.join(' | ')}</div></div>
+        <div class="info-tile"><div class="lbl">அதிர்ஷ்ட எண்கள் (Lucky Numbers)</div><div class="val">${bn.luckyNumbers.join(', ')}</div><div class="sub">பிறவி எண் ${num.birthNum} &amp; விதி எண் ${num.destinyNum}</div></div>
+      </div>
+    `;
+    renderBabyNamesGrid(chart);
+  }
+
+  function renderBabyNamesGrid(chart) {
+    if (!chart) return;
+    const mode = $('selBabyMode').value || 'both';
+    const gender = $('selBabyGender').value || 'all';
+    currentBabyGender = gender;
+    const res = V.matchBabyNames(chart, { mode, gender });
+
+    if (!res.list.length) {
+      $('babyNamesGrid').innerHTML = `<p style="color:var(--text-muted)">தேர்ந்தெடுத்த பிரிவிற்கு பொருந்தும் பெயர்கள் இல்லை — "அனைத்து பெயர்கள்" முயற்சிக்கவும்.</p>`;
+      return;
+    }
+
+    $('babyNamesGrid').innerHTML = res.list.map((n) => {
+      const genderBadge = n.g === 'girl' ? '👧 பெண்' : '👦 ஆண்';
+      const starBadge = n.isExactPada
+        ? `<span class="bn-badge exact">⭐ பாதம் ${chart.moonNak.pada} (${n.syl})</span>`
+        : (n.isStarMatch ? `<span class="bn-badge star">🌟 நட்சத்திரம்</span>` : '');
+      const numBadge = n.numEval.level === 'best'
+        ? `<span class="bn-badge num-best">🔢 எண் ${n.numEval.total}→${n.numEval.reduced} (உத்தமம்)</span>`
+        : `<span class="bn-badge num">🔢 எண் ${n.numEval.total}→${n.numEval.reduced}</span>`;
+
+      return `
+        <div class="baby-name-card">
+          <div class="bn-top">
+            <div>
+              <div class="bn-ta tamil-serif">${escapeHtml(n.ta)}</div>
+              <div class="bn-en">${escapeHtml(n.en)}</div>
+            </div>
+            <span class="bn-gender">${genderBadge}</span>
+          </div>
+          <div class="bn-meanings">
+            <div><strong>தமிழ் அர்த்தம்:</strong> ${escapeHtml(n.meaningTa)}</div>
+            <div><strong>Meaning:</strong> ${escapeHtml(n.meaningEn)}</div>
+          </div>
+          <div class="bn-badges">${starBadge}${numBadge}</div>
+        </div>
+      `;
+    }).join('');
   }
 
   /* ========================================================================
@@ -701,43 +828,55 @@
   }
 
   /* ========================================================================
-     9. Session Management (Sign In / Sign Out)
+     9. Session Management (Admin-Only Users, Role Access & Sign Out)
      ======================================================================== */
-  function loadSession() {
-    try {
-      const raw = localStorage.getItem(SESSION_KEY);
-      if (!raw) return { signedIn: true, userName: 'Astrologer' };
-      return JSON.parse(raw);
-    } catch {
-      return { signedIn: true, userName: 'Astrologer' };
-    }
-  }
+  function applyPermissionsToUI(session) {
+    const perms = Admin.getEffectivePermissions(session);
+    const isAdmin = Admin.isAdminSession(session);
 
-  function saveSession(session) {
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify(session)); } catch {}
+    $('btnOpenAdmin').classList.toggle('hidden', !isAdmin);
+    $('btnPrintPDF').classList.toggle('hidden', !perms.canPrintPdf);
+    $('btnA4Preview').classList.toggle('hidden', !perms.canPrintPdf);
+    $('btnSendWhatsApp').classList.toggle('hidden', !perms.canWhatsApp);
+    $('inpWhatsAppPhone').classList.toggle('hidden', !perms.canWhatsApp);
+    $('btnCopySummary').classList.toggle('hidden', !perms.canWhatsApp);
+    $('btnOpenCustomizer').classList.toggle('hidden', !perms.canBranding);
+    $('btnCustomizeFromToolbar').classList.toggle('hidden', !perms.canBranding);
+    $('btnOpenHistory').classList.toggle('hidden', !perms.canHistory);
+    $('btnGenerate').disabled = !perms.canGenerate;
+
+    const bnTab = document.querySelector('[data-tab="babynames"]');
+    const porTab = document.querySelector('[data-tab="extra"]');
+    if (bnTab && currentReportMode === 'both') bnTab.style.display = perms.canBabyName ? '' : 'none';
+    if (porTab && currentReportMode === 'both') porTab.style.display = perms.canPorutham ? '' : 'none';
   }
 
   function applySessionUI(session) {
+    currentSession = session || { signedIn: false };
     const authOverlay = $('authOverlay');
     const userGroup = $('userSessionGroup');
-    if (session && session.signedIn) {
-      $('activeUserName').textContent = session.userName || 'Astrologer';
+    if (currentSession.signedIn) {
+      const rolePreset = Admin.ROLE_PRESETS[currentSession.role];
+      $('activeUserName').textContent = currentSession.userName || currentSession.username || 'User';
+      $('activeUserRoleTag').textContent = rolePreset ? rolePreset.en : (currentSession.role || 'User');
       document.body.classList.remove('is-signed-out');
       authOverlay.classList.add('hidden');
       userGroup.classList.remove('hidden');
+      applyPermissionsToUI(currentSession);
     } else {
       document.body.classList.add('is-signed-out');
       authOverlay.classList.remove('hidden');
       userGroup.classList.add('hidden');
+      $('btnOpenAdmin').classList.add('hidden');
     }
   }
 
   function handleSignOut() {
-    saveSession({ signedIn: false, userName: '' });
+    Admin.saveSession({ signedIn: false });
     currentChart = null;
     isA4Preview = false;
     document.body.classList.remove('a4-preview-mode', 'view-all');
-    ['customizerModal', 'historyModal', 'calcOverlay'].forEach((id) => {
+    ['customizerModal', 'historyModal', 'calcOverlay', 'adminModal', 'reportModeModal'].forEach((id) => {
       const el = $(id);
       if (el) el.classList.add('hidden');
     });
@@ -745,23 +884,94 @@
     $('resultSection').classList.add('hidden');
     $('inputSection').classList.remove('hidden');
     $('authPin').value = '';
+    $('authError').classList.add('hidden');
     applySessionUI({ signedIn: false });
     showToast('பாதுகாப்பாக வெளியேறினீர்கள் (Signed Out).');
   }
 
-  function handleSignIn(userName) {
-    const cleanName = (userName || '').trim() || 'Astrologer';
-    const session = { signedIn: true, userName: cleanName, signedInAt: Date.now() };
-    saveSession(session);
-    applySessionUI(session);
-    showToast(`நல்வரவு ${cleanName}! (Signed In)`);
+  /* ========================================================================
+     10. Admin Dashboard (User Creation, Role Access Type, Edit, Delete, Reset Password)
+     ======================================================================== */
+  function renderPermissionCheckboxes(permsObj) {
+    const p = permsObj || Admin.ROLE_PRESETS.astrologer.perms;
+    $('admPermCheckboxes').innerHTML = Admin.PERMISSION_DEFS.map((def) => `
+      <label class="checkbox-label perm-item">
+        <input type="checkbox" data-perm-key="${def.key}" ${p[def.key] ? 'checked' : ''} />
+        <span>${def.ta} <small>(${def.en})</small></span>
+      </label>
+    `).join('');
+  }
+
+  function readPermissionCheckboxes() {
+    const out = {};
+    document.querySelectorAll('#admPermCheckboxes [data-perm-key]').forEach((cb) => {
+      out[cb.getAttribute('data-perm-key')] = cb.checked;
+    });
+    return out;
+  }
+
+  function resetAdminForm() {
+    $('admEditUserId').value = '';
+    $('admFullName').value = '';
+    $('admUsername').value = '';
+    $('admUsername').disabled = false;
+    $('admPassword').value = '';
+    $('admPasswordWrap').classList.remove('hidden');
+    $('admRole').value = 'astrologer';
+    $('admStatus').value = 'active';
+    $('adminFormHeading').textContent = '➕ புதிய பயனர் உருவாக்கு (Create User — Admin Only)';
+    $('btnAdminCancelEdit').classList.add('hidden');
+    $('adminFormMsg').classList.add('hidden');
+    $('admResetPwdBox').classList.add('hidden');
+    renderPermissionCheckboxes(Admin.ROLE_PRESETS.astrologer.perms);
+  }
+
+  function renderAdminDashboard() {
+    if (!Admin.isAdminSession(currentSession)) return;
+    const users = Admin.loadUsers();
+    const q = ($('admSearchUsers').value || '').trim().toLowerCase();
+    const filtered = users.filter((u) =>
+      !q || u.fullName.toLowerCase().includes(q) || u.username.toLowerCase().includes(q) || u.role.toLowerCase().includes(q)
+    );
+
+    const activeCount = users.filter((u) => u.status === 'active').length;
+    const adminCount = users.filter((u) => u.role === 'admin').length;
+    $('adminStatsRow').innerHTML = `
+      <div class="info-tile"><div class="lbl">மொத்த பயனர்கள்</div><div class="val">${users.length}</div></div>
+      <div class="info-tile"><div class="lbl">செயலில் (Active)</div><div class="val">${activeCount}</div></div>
+      <div class="info-tile"><div class="lbl">நிர்வாகிகள் (Admins)</div><div class="val">${adminCount}</div></div>
+      <div class="info-tile"><div class="lbl">பயனர் வகை</div><div class="val">Admin-Only RBAC</div></div>
+    `;
+
+    $('adminUsersTableBody').innerHTML = filtered.map((u) => {
+      const roleMeta = Admin.ROLE_PRESETS[u.role] || { labelTa: u.role };
+      const permCount = u.role === 'admin'
+        ? Admin.PERMISSION_DEFS.length
+        : Admin.PERMISSION_DEFS.filter((d) => u.permissions && u.permissions[d.key]).length;
+      const isSelf = currentSession && currentSession.userId === u.id;
+      return `
+        <tr>
+          <td><strong>${escapeHtml(u.fullName)}</strong><br><small style="color:var(--text-muted)">@${escapeHtml(u.username)}</small></td>
+          <td><span class="badge-pill ${u.role === 'admin' ? 'gold' : ''}" style="font-size:0.74rem">${roleMeta.labelTa}</span></td>
+          <td>${permCount}/${Admin.PERMISSION_DEFS.length} அணுகல்</td>
+          <td><span class="dignity-badge ${u.status === 'active' ? 'dignity-high' : 'dignity-low'}">${u.status === 'active' ? 'Active' : 'Disabled'}</span></td>
+          <td>
+            <div style="display:flex;gap:4px;flex-wrap:wrap">
+              <button type="button" class="chip-btn" data-adm-edit="${u.id}">✏️ Edit</button>
+              <button type="button" class="chip-btn" data-adm-pwd="${u.id}">🔑 Reset</button>
+              ${!isSelf ? `<button type="button" class="chip-btn btn-danger-ghost" data-adm-del="${u.id}">🗑 Del</button>` : '<small style="opacity:0.6">(You)</small>'}
+            </div>
+          </td>
+        </tr>
+      `;
+    }).join('');
   }
 
   function setA4PreviewMode(enabled) {
     isA4Preview = enabled;
     document.body.classList.toggle('a4-preview-mode', enabled);
     if (enabled) {
-      if (currentChart) SP.renderA4SingleSheet(currentChart, currentBranding);
+      if (currentChart) SP.renderA4SingleSheet(currentChart, currentBranding, currentReportMode, currentBabyGender);
       $('a4SingleSheet').classList.remove('hidden');
       $('a4PreviewLabel').textContent = 'சாதாரண பார்வை';
     } else {
@@ -773,7 +983,7 @@
   function bootstrap() {
     initStarfield();
     initTheme();
-    applySessionUI(loadSession());
+    applySessionUI(Admin.loadSession());
     initLocations();
     initPoruthamSelectors();
     updateLivePanchangPill();
@@ -785,7 +995,7 @@
     // Hover sync across charts & table
     C.bindChartHoverSync($('printableReport'));
 
-    // Form submit -> Generate
+    // Form submit -> Ask Numerology Separate / Birth Star Separate / Both before generating!
     $('astroForm').addEventListener('submit', (e) => {
       e.preventDefault();
       const res = readFormInput();
@@ -795,7 +1005,18 @@
         err.classList.remove('hidden');
         return;
       }
-      runGeneration(res);
+      pendingInput = res;
+      $('modeBabyGender').value = res.gender === 'female' ? 'girl' : (res.gender === 'male' ? 'boy' : 'all');
+      openModal('reportModeModal');
+    });
+
+    $('btnConfirmGenerateMode').addEventListener('click', () => {
+      if (!pendingInput) return;
+      const checked = document.querySelector('input[name="reportGenMode"]:checked');
+      const mode = checked ? checked.value : 'both';
+      const gender = $('modeBabyGender').value || 'all';
+      closeModal('reportModeModal');
+      runGeneration(pendingInput, false, mode, gender);
     });
 
     // Presets
@@ -859,29 +1080,164 @@
     });
 
     // Print / Export PDF (Always uses Single-Page A4 Sheet)
-    $('btnPrintPDF').addEventListener('click', () => SP.printOrExportPDF(currentChart, currentBranding));
+    $('btnPrintPDF').addEventListener('click', () => SP.printOrExportPDF(currentChart, currentBranding, currentReportMode, currentBabyGender));
 
     // A4 Single-Page Preview toggle
     $('btnA4Preview').addEventListener('click', () => setA4PreviewMode(!isA4Preview));
 
-    // Sign Out / Sign In
+    // Baby Name Filters & Custom Tester
+    $('selBabyMode').addEventListener('change', () => renderBabyNamesGrid(currentChart));
+    $('selBabyGender').addEventListener('change', () => {
+      renderBabyNamesGrid(currentChart);
+      if (currentChart) SP.renderA4SingleSheet(currentChart, currentBranding, currentReportMode, $('selBabyGender').value);
+    });
+    $('btnTestBabyName').addEventListener('click', () => {
+      if (!currentChart) return;
+      const val = $('inpTestBabyName').value.trim();
+      const resBox = $('customBabyNameResult');
+      if (!val) { resBox.classList.add('hidden'); return; }
+      const chk = V.checkCustomBabyName(val, currentChart);
+      resBox.innerHTML = `
+        <strong>"${escapeHtml(val)}"</strong> —
+        எண் கணிதம்: <strong>${chk.numEval.total} → ${chk.numEval.reduced}</strong> (${chk.numEval.labelTa}) |
+        நட்சத்திரப் பொருத்தம்: <strong>${chk.isExactPada ? '⭐ பிறந்த பாத எழுத்து!' : (chk.isStarMatch ? '🌟 நட்சத்திரப் பொருத்தம்' : 'வேறு எழுத்து')}</strong>
+      `;
+      resBox.classList.remove('hidden');
+    });
+
+    // Sign Out / Sign In (Admin-created users only)
     $('btnSignOut').addEventListener('click', handleSignOut);
     $('authForm').addEventListener('submit', (e) => {
       e.preventDefault();
-      handleSignIn($('authUserName').value);
+      const res = Admin.authenticate($('authUserName').value, $('authPin').value);
+      if (!res.ok) {
+        const err = $('authError');
+        err.textContent = res.errorTa;
+        err.classList.remove('hidden');
+        return;
+      }
+      $('authError').classList.add('hidden');
+      applySessionUI(res.session);
+      showToast(`நல்வரவு ${res.session.userName}!`);
     });
-    $('btnGuestSignIn').addEventListener('click', () => handleSignIn('Guest Astrologer'));
+    $('btnFillDefaultAdmin').addEventListener('click', () => {
+      $('authUserName').value = 'admin';
+      $('authPin').value = 'admin123';
+    });
+
+    // Admin Dashboard Bindings (Admin Side Only)
+    $('btnOpenAdmin').addEventListener('click', () => {
+      if (!Admin.isAdminSession(currentSession)) {
+        showToast('நிர்வாகி (Admin) அணுகல் மட்டுமே அனுமதிக்கப்படும்.');
+        return;
+      }
+      resetAdminForm();
+      renderAdminDashboard();
+      openModal('adminModal');
+    });
+
+    $('admRole').addEventListener('change', () => {
+      const preset = Admin.ROLE_PRESETS[$('admRole').value];
+      if (preset) renderPermissionCheckboxes(preset.perms);
+    });
+
+    $('admSearchUsers').addEventListener('input', renderAdminDashboard);
+    $('btnAdminCancelEdit').addEventListener('click', resetAdminForm);
+
+    $('adminUserForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const editId = $('admEditUserId').value;
+      const msgEl = $('adminFormMsg');
+      msgEl.classList.add('hidden');
+
+      const payload = {
+        fullName: $('admFullName').value,
+        username: $('admUsername').value,
+        password: $('admPassword').value,
+        role: $('admRole').value,
+        status: $('admStatus').value,
+        permissions: readPermissionCheckboxes()
+      };
+
+      const res = editId
+        ? Admin.updateUser(currentSession, editId, payload)
+        : Admin.createUser(currentSession, payload);
+
+      if (!res.ok) {
+        msgEl.textContent = res.errorTa;
+        msgEl.classList.remove('hidden');
+        return;
+      }
+      resetAdminForm();
+      renderAdminDashboard();
+      applySessionUI(Admin.loadSession());
+      showToast(editId ? 'பயனர் விவரம் புதுப்பிக்கப்பட்டது!' : 'புதிய பயனர் உருவாக்கப்பட்டது!');
+    });
+
+    $('adminUsersTableBody').addEventListener('click', (e) => {
+      const editBtn = e.target.closest('[data-adm-edit]');
+      const pwdBtn = e.target.closest('[data-adm-pwd]');
+      const delBtn = e.target.closest('[data-adm-del]');
+
+      if (editBtn) {
+        const uid = editBtn.getAttribute('data-adm-edit');
+        const user = Admin.loadUsers().find((u) => u.id === uid);
+        if (!user) return;
+        $('admEditUserId').value = user.id;
+        $('admFullName').value = user.fullName;
+        $('admUsername').value = user.username;
+        $('admUsername').disabled = true;
+        $('admPasswordWrap').classList.add('hidden');
+        $('admRole').value = user.role;
+        $('admStatus').value = user.status;
+        renderPermissionCheckboxes(user.permissions);
+        $('adminFormHeading').textContent = `✏️ பயனர் திருத்து: @${user.username}`;
+        $('btnAdminCancelEdit').classList.remove('hidden');
+        $('admResetPwdBox').classList.add('hidden');
+      } else if (pwdBtn) {
+        const uid = pwdBtn.getAttribute('data-adm-pwd');
+        const user = Admin.loadUsers().find((u) => u.id === uid);
+        if (!user) return;
+        $('admResetUserId').value = user.id;
+        $('admResetTargetName').textContent = `@${user.username}`;
+        $('admNewPassword').value = '';
+        $('admResetPwdBox').classList.remove('hidden');
+      } else if (delBtn) {
+        const uid = delBtn.getAttribute('data-adm-del');
+        const res = Admin.deleteUser(currentSession, uid);
+        if (!res.ok) {
+          showToast(res.errorTa);
+          return;
+        }
+        renderAdminDashboard();
+        showToast('பயனர் நீக்கப்பட்டார்.');
+      }
+    });
+
+    $('btnConfirmPwdReset').addEventListener('click', () => {
+      const uid = $('admResetUserId').value;
+      const newPwd = $('admNewPassword').value;
+      const res = Admin.resetUserPassword(currentSession, uid, newPwd);
+      if (!res.ok) {
+        showToast(res.errorTa);
+        return;
+      }
+      $('admResetPwdBox').classList.add('hidden');
+      showToast('கடவுச்சொல் வெற்றிகரமாக மாற்றப்பட்டது!');
+    });
+
+    $('btnCancelPwdReset').addEventListener('click', () => $('admResetPwdBox').classList.add('hidden'));
 
     // WhatsApp Send & Copy
     $('btnSendWhatsApp').addEventListener('click', () => {
       if (!currentChart) return;
-      SP.sendViaWhatsApp(currentChart, currentBranding, $('inpWhatsAppPhone').value);
+      SP.sendViaWhatsApp(currentChart, currentBranding, $('inpWhatsAppPhone').value, currentReportMode, currentBabyGender);
       showToast('WhatsApp பகிர்வு திறக்கப்பட்டது!');
     });
 
     $('btnCopySummary').addEventListener('click', async () => {
       if (!currentChart) return;
-      const txt = SP.buildWhatsAppMessage(currentChart, currentBranding);
+      const txt = SP.buildWhatsAppMessage(currentChart, currentBranding, currentReportMode, currentBabyGender);
       try {
         await navigator.clipboard.writeText(txt);
         showToast('ஜாதக சுருக்கம் நகலெடுக்கப்பட்டது (Copied)!');
@@ -947,7 +1303,7 @@
       };
       Cust.saveBranding(currentBranding);
       Cust.applyBrandingToReport(currentBranding);
-      if (currentChart) SP.renderA4SingleSheet(currentChart, currentBranding);
+      if (currentChart) SP.renderA4SingleSheet(currentChart, currentBranding, currentReportMode, currentBabyGender);
       closeModal('customizerModal');
       showToast('Header & Footer அமைப்புகள் சேமிக்கப்பட்டன!');
     });
@@ -957,7 +1313,7 @@
       populateCustomizerFields(currentBranding);
       Cust.saveBranding(currentBranding);
       Cust.applyBrandingToReport(currentBranding);
-      if (currentChart) SP.renderA4SingleSheet(currentChart, currentBranding);
+      if (currentChart) SP.renderA4SingleSheet(currentChart, currentBranding, currentReportMode, currentBabyGender);
       showToast('இயல்புநிலை அமைப்பிற்கு மாற்றப்பட்டது.');
     });
 

@@ -6,15 +6,60 @@
 
   const D = global.AstroData;
 
-  function buildWhatsAppMessage(chart, branding) {
+  function buildWhatsAppMessage(chart, branding, reportMode = 'both', babyGender = 'all') {
     const inp = chart.input;
     const p = chart.panchangam;
     const curD = chart.dasa.current;
+    const V = global.AstroVedic;
+    const bnRes = V ? V.matchBabyNames(chart, { mode: reportMode === 'both' ? 'both' : reportMode, gender: babyGender }) : { list: [] };
 
     const dobStr = `${String(inp.day).padStart(2, '0')}-${String(inp.month).padStart(2, '0')}-${inp.year}`;
     const ampm = inp.hour >= 12 ? 'PM' : 'AM';
     const h12 = inp.hour % 12 === 0 ? 12 : inp.hour % 12;
     const tobStr = `${String(h12).padStart(2, '0')}:${String(inp.minute).padStart(2, '0')} ${ampm}`;
+
+    const topNames = (bnRes.list || []).slice(0, 6).map((n) =>
+      `• ${n.ta} (${n.en}) [எண் ${n.numEval.reduced}] — ${n.meaningTa} / ${n.meaningEn}`
+    ).join('\n');
+
+    if (reportMode === 'numerology') {
+      return [
+        `🔢 *${branding.centerName || 'AstroLife'} — எண் கணிதப் பெயர் அறிக்கை (Numerology)*`,
+        `━━━━━━━━━━━━━━━━━━`,
+        `👤 *பெயர்:* ${inp.name || 'பெயர் இல்லை'}`,
+        `📅 *பிறந்த தேதி:* ${dobStr}`,
+        `• *பிறவி எண் (Birth):* ${chart.numerology.birthNum} (${chart.numerology.birthMeta.lordTa})`,
+        `• *விதி எண் (Destiny):* ${chart.numerology.destinyNum} (${chart.numerology.destinyMeta.lordTa})`,
+        chart.numerology.nameNum ? `• *பெயர் எண்:* ${chart.numerology.nameTotal} → ${chart.numerology.nameNum}` : '',
+        `• *அதிர்ஷ்ட எண்கள்:* ${chart.numerology.birthMeta.luckyNums}`,
+        `• *அதிர்ஷ்ட நிறம்:* ${chart.numerology.birthMeta.colorTa}`,
+        ``,
+        `👶 *எண் கணிதப் பொருத்தமான பெயர்கள்:*`,
+        topNames,
+        `━━━━━━━━━━━━━━━━━━`,
+        branding.footerNote ? `🙏 ${branding.footerNote}` : '',
+        branding.phone ? `📞 ${branding.phone}` : ''
+      ].filter(Boolean).join('\n');
+    }
+
+    if (reportMode === 'star') {
+      return [
+        `🌟 *${branding.centerName || 'AstroLife'} — நட்சத்திரப் பெயர் அறிக்கை (Birth Star)*`,
+        `━━━━━━━━━━━━━━━━━━`,
+        `👤 *பெயர்:* ${inp.name || 'பெயர் இல்லை'}`,
+        `📅 *பிறந்த தேதி & நேரம்:* ${dobStr} | ${tobStr}`,
+        `• *ராசி:* ${chart.moonRasi.meta.ta} (${chart.moonRasi.meta.en})`,
+        `• *நட்சத்திரம்:* ${chart.moonNak.meta.ta} - ${chart.moonNak.pada}-ம் பாதம்`,
+        `• *பிறப்பு நாம எழுத்து:* "${chart.moonNak.syllable}"`,
+        `• *4 பாத எழுத்துக்கள்:* ${chart.moonNak.meta.padas.join(', ')}`,
+        ``,
+        `👶 *நட்சத்திரப் பொருத்தமான குழந்தை பெயர்கள்:*`,
+        topNames,
+        `━━━━━━━━━━━━━━━━━━`,
+        branding.footerNote ? `🙏 ${branding.footerNote}` : '',
+        branding.phone ? `📞 ${branding.phone}` : ''
+      ].filter(Boolean).join('\n');
+    }
 
     const grahaLines = D.GRAHA_ORDER.map((id) => {
       const g = chart.grahaTable[id];
@@ -61,6 +106,7 @@
       `• *சனி:* ${chart.gochara.saturn.titleTa}`,
       `• *குரு:* ${chart.gochara.jupiter.rasi.ta} (${chart.gochara.jupiter.house}-ம் இடம்)`,
       ``,
+      topNames ? `👶 *பரிந்துரைக்கப்படும் பெயர்கள்:*\n${topNames}\n` : '',
       `💎 *அதிர்ஷ்ட விவரம்:* எண் ${chart.numerology.birthNum}/${chart.numerology.destinyNum} | கல்: ${chart.predictions.lucky.gemTa} | நாள்: ${chart.predictions.lucky.dayTa}`,
       `━━━━━━━━━━━━━━━━━━`,
       branding.footerNote ? `🙏 ${branding.footerNote}` : '',
@@ -70,8 +116,8 @@
     return lines.filter((l) => l !== null && l !== undefined && l !== '').join('\n');
   }
 
-  function sendViaWhatsApp(chart, branding, rawPhone) {
-    const text = buildWhatsAppMessage(chart, branding);
+  function sendViaWhatsApp(chart, branding, rawPhone, reportMode = 'both', babyGender = 'all') {
+    const text = buildWhatsAppMessage(chart, branding, reportMode, babyGender);
     const digits = String(rawPhone || '').replace(/[^\d]/g, '');
     const encoded = encodeURIComponent(text);
     const url = digits
@@ -91,13 +137,15 @@
 
   /**
    * Render ALL Horoscope Details into a compact, crisp Single-Page A4 Sheet (#a4SingleSheet)
+   * Supports reportMode: 'both' | 'numerology' | 'star'
    */
-  function renderA4SingleSheet(chart, branding) {
+  function renderA4SingleSheet(chart, branding, reportMode = 'both', babyGender = 'all') {
     const host = document.getElementById('a4SingleSheet');
     if (!host || !chart) return;
 
     const E = global.AstroEphemeris;
     const C = global.AstroCharts;
+    const V = global.AstroVedic;
     const inp = chart.input;
     const p = chart.panchangam;
     const curD = chart.dasa.current;
@@ -115,6 +163,106 @@
     const footerImg = branding.footerImage
       ? `<img src="${branding.footerImage}" alt="Seal" class="a4-seal" style="max-height:${Math.min(36, branding.footerImgSize || 36)}px">`
       : '';
+
+    const bnRes = V ? V.matchBabyNames(chart, { mode: reportMode, gender: babyGender }) : { list: [], luckyNumbers: [], starSyllablesTa: [], starSyllablesEn: [] };
+    const headerBlock = showBrand ? `
+      <div class="a4-header">
+        <div class="a4-header-left">
+          ${headerImg}
+          <div>
+            <div class="a4-brand-title tamil-serif">${escapeHtml(branding.centerName)}</div>
+            <div class="a4-brand-sub">${escapeHtml(branding.subtitle)}</div>
+          </div>
+        </div>
+        <div class="a4-header-contact">
+          ${branding.astrologerName ? `<div><strong>${escapeHtml(branding.astrologerName)}</strong></div>` : ''}
+          <div>${[branding.phone, branding.email].filter(Boolean).map(escapeHtml).join(' • ')}</div>
+          ${branding.address ? `<div>${escapeHtml(branding.address)}</div>` : ''}
+        </div>
+      </div>` : '';
+
+    const footerBlock = showBrand ? `
+      <div class="a4-footer">
+        <div>
+          <strong>${escapeHtml(branding.footerNote)}</strong>
+          <span> — ${escapeHtml(branding.centerName)} ${branding.phone ? '(' + escapeHtml(branding.phone) + ')' : ''}</span>
+        </div>
+        ${footerImg}
+      </div>` : '';
+
+    // Separate Numerology OR Birth Star A4 Single Page Report
+    if (reportMode === 'numerology' || reportMode === 'star') {
+      const isNum = reportMode === 'numerology';
+      const titleTa = isNum
+        ? '🔢 எண் கணிதப் பெயர் அறிக்கை (Numerology & Baby Name Matching)'
+        : '🌟 நட்சத்திரப் பெயர் அறிக்கை (Birth Star & Baby Name Matching)';
+      const num = chart.numerology;
+      const mMeta = chart.moonNak.meta;
+      const namesRows = (bnRes.list || []).slice(0, 18).map((n, idx) => `
+        <tr>
+          <td>${idx + 1}</td>
+          <td><strong>${escapeHtml(n.ta)}</strong></td>
+          <td><strong>${escapeHtml(n.en)}</strong></td>
+          <td>${n.g === 'girl' ? 'பெண்' : 'ஆண்'}</td>
+          <td>${n.numEval.total} (${n.numEval.reduced})</td>
+          <td>${n.isExactPada ? '⭐ பிறந்த பாதம்' : (n.isStarMatch ? '🌟 நட்சத்திரம்' : '🔢 எண் பொருத்தம்')}</td>
+          <td>${escapeHtml(n.meaningTa)} / ${escapeHtml(n.meaningEn)}</td>
+        </tr>
+      `).join('');
+
+      host.innerHTML = `
+        ${headerBlock}
+        <div class="a4-box" style="background:#fffbeb;border-color:#b45309;text-align:center">
+          <strong class="tamil-serif" style="color:#92400e;font-size:9.5pt">${titleTa}</strong>
+        </div>
+        <div class="a4-meta-strip">
+          <div><strong>பெயர்:</strong> ${escapeHtml(inp.name)} (${genderTa})</div>
+          <div><strong>தேதி &amp; நேரம்:</strong> ${dobStr} • ${tobStr} (${p.weekday.ta})</div>
+          <div><strong>இடம்:</strong> ${escapeHtml(inp.locationLabel)}</div>
+          <div><strong>ராசி / லக்னம்:</strong> ${chart.moonRasi.meta.ta} / ${chart.lagna.rasi.meta.ta}</div>
+          <div><strong>நட்சத்திரம் &amp; பாதம்:</strong> ${mMeta.ta} (${chart.moonNak.pada}-ம் பாதம், எழுத்து: "${chart.moonNak.syllable}")</div>
+          <div><strong>4 பாத எழுத்துக்கள்:</strong> ${mMeta.padas.join(', ')} (${bnRes.starSyllablesEn.join(' / ')})</div>
+          <div><strong>பிறவி எண் / விதி எண்:</strong> ${num.birthNum} (${num.birthMeta.lordTa}) / ${num.destinyNum} (${num.destinyMeta.lordTa})</div>
+          <div><strong>அதிர்ஷ்ட எண்கள் &amp; நிறம்:</strong> ${bnRes.luckyNumbers.join(', ')} | ${num.birthMeta.colorTa}</div>
+        </div>
+        <div class="a4-row-2-even">
+          <div class="a4-box">
+            <div class="a4-box-title tamil-serif">${isNum ? 'எண் கணித விவரம்' : 'நட்சத்திர குணாதிசயம்'}</div>
+            <div class="a4-kv">
+              <div><strong>பிறவி எண் (${num.birthNum}):</strong> ${num.birthMeta.descTa}</div>
+              <div><strong>விதி எண் (${num.destinyNum}):</strong> ${num.destinyMeta.descTa}</div>
+              <div><strong>நட்சத்திர கணம் / யோனி / நாடி:</strong> ${mMeta.ganaTa} / ${mMeta.yoniTa} / ${mMeta.nadiTa}</div>
+              <div><strong>ரஜ்ஜு / அதிதேவதை / விருட்சம்:</strong> ${mMeta.rajjuTa} / ${mMeta.deityTa} / ${mMeta.treeTa}</div>
+            </div>
+          </div>
+          <div class="a4-box">
+            <div class="a4-box-title tamil-serif">${isNum ? 'அதிர்ஷ்ட & பரிகாரக் குறிப்பு' : 'பிறப்பு ராசி கட்டம்'}</div>
+            ${isNum ? `
+              <div class="a4-kv">
+                <div><strong>அதிர்ஷ்ட எண்கள்:</strong> ${num.birthMeta.luckyNums}</div>
+                <div><strong>அதிர்ஷ்ட நிறம் / நாள்:</strong> ${num.birthMeta.colorTa} | ${chart.predictions.lucky.dayTa}</div>
+                <div><strong>அதிர்ஷ்ட கல் / தெய்வம்:</strong> ${chart.predictions.lucky.gemTa} | ${chart.predictions.lucky.deityTa}</div>
+                <div><strong>பெயர் எண் (தற்போது):</strong> ${num.nameNum ? `${num.nameTotal} → ${num.nameNum}` : 'ஆங்கிலத்தில் பெயர் இட்டுச் சோதிக்கவும்'}</div>
+              </div>
+            ` : `<div id="a4RasiChart"></div>`}
+          </div>
+        </div>
+        <div class="a4-box">
+          <div class="a4-box-title tamil-serif">👶 பரிந்துரைக்கப்படும் தமிழ் &amp; ஆங்கில குழந்தை பெயர்கள் (அர்த்தத்துடன்)</div>
+          <table class="a4-table">
+            <thead>
+              <tr><th>#</th><th>தமிழ் பெயர்</th><th>English Name</th><th>பால்</th><th>எண்</th><th>பொருத்தம்</th><th>அர்த்தம் (Meaning)</th></tr>
+            </thead>
+            <tbody>${namesRows || '<tr><td colspan="7">பொருந்தும் பெயர்கள் இல்லை</td></tr>'}</tbody>
+          </table>
+        </div>
+        ${footerBlock}
+      `;
+      if (!isNum) {
+        C.renderSouthIndianChart(document.getElementById('a4RasiChart'), chart.rasiBoxes, 'ராசி', chart.lagna.rasi.meta.shortTa, 'a4rasi');
+      }
+      return;
+    }
 
     const grahaRows = D.GRAHA_ORDER.map((id) => {
       const g = chart.grahaTable[id];
@@ -157,23 +305,12 @@
     const predBrief = chart.predictions.sections.map((s) =>
       `<div><strong>${s.titleTa}:</strong> ${s.textTa}</div>`
     ).join('');
+    const babyBrief = (bnRes.list || []).slice(0, 4).map((n) =>
+      `<strong>${escapeHtml(n.ta)} (${escapeHtml(n.en)})</strong> [${n.numEval.reduced}] - ${escapeHtml(n.meaningTa)}`
+    ).join(' • ');
 
     host.innerHTML = `
-      ${showBrand ? `
-      <div class="a4-header">
-        <div class="a4-header-left">
-          ${headerImg}
-          <div>
-            <div class="a4-brand-title tamil-serif">${escapeHtml(branding.centerName)}</div>
-            <div class="a4-brand-sub">${escapeHtml(branding.subtitle)}</div>
-          </div>
-        </div>
-        <div class="a4-header-contact">
-          ${branding.astrologerName ? `<div><strong>${escapeHtml(branding.astrologerName)}</strong></div>` : ''}
-          <div>${[branding.phone, branding.email].filter(Boolean).map(escapeHtml).join(' • ')}</div>
-          ${branding.address ? `<div>${escapeHtml(branding.address)}</div>` : ''}
-        </div>
-      </div>` : ''}
+      ${headerBlock}
 
       <div class="a4-meta-strip">
         <div><strong>பெயர்:</strong> ${escapeHtml(inp.name)} (${genderTa})</div>
@@ -242,6 +379,7 @@
             <div><strong>சிறப்பு யோகங்கள்:</strong> ${yogaList}</div>
             <div><strong>கோசாரம்:</strong> சனி (${gch.saturn.titleTa}) | குரு (${gch.jupiter.rasi.ta} ${gch.jupiter.house}-ல்) | ${gch.taraBalam.ta} | ${gch.chandraBalamTa}</div>
             <div><strong>பரிகாரம்:</strong> ${chart.predictions.remedies.slice(0, 2).join(' ')}</div>
+            ${babyBrief ? `<div><strong>குழந்தை பெயர்கள்:</strong> ${babyBrief}</div>` : ''}
           </div>
         </div>
         <div class="a4-box">
@@ -250,23 +388,16 @@
         </div>
       </div>
 
-      ${showBrand ? `
-      <div class="a4-footer">
-        <div>
-          <strong>${escapeHtml(branding.footerNote)}</strong>
-          <span> — ${escapeHtml(branding.centerName)} ${branding.phone ? '(' + escapeHtml(branding.phone) + ')' : ''}</span>
-        </div>
-        ${footerImg}
-      </div>` : ''}
+      ${footerBlock}
     `;
 
     C.renderSouthIndianChart(document.getElementById('a4RasiChart'), chart.rasiBoxes, 'ராசி', chart.lagna.rasi.meta.shortTa, 'a4rasi');
     C.renderSouthIndianChart(document.getElementById('a4NavamsaChart'), chart.navamsaBoxes, 'நவாம்சம்', chart.lagna.navamsa.meta.shortTa, 'a4nav');
   }
 
-  function printOrExportPDF(chart, branding) {
+  function printOrExportPDF(chart, branding, reportMode = 'both', babyGender = 'all') {
     if (!chart) return;
-    if (branding) renderA4SingleSheet(chart, branding);
+    if (branding) renderA4SingleSheet(chart, branding, reportMode, babyGender);
     const sheet = document.getElementById('a4SingleSheet');
     const wasHidden = sheet ? sheet.classList.contains('hidden') : false;
     if (sheet) sheet.classList.remove('hidden');
