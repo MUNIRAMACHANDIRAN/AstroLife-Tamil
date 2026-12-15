@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ta" data-theme="cosmic">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AstroLife — தமிழ் துல்லிய ஜாதக கணிப்பு & பலன்கள்</title>
+
+  <!-- Google Fonts: Tamil (Noto Sans Tamil, Noto Serif Tamil) + Display/Latin -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Noto+Sans+Tamil:wght@400;500;600;700&family=Noto+Serif+Tamil:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles/main.css?v=20261215" />
+</head>
+<body>
+  <!-- Animated Cosmic Background Canvas -->
+  <canvas id="starfieldCanvas" class="starfield-canvas no-print" aria-hidden="true"></canvas>
+  <div class="cosmic-aura no-print" aria-hidden="true"></div>
+
+  <!-- Top Navigation Bar -->
+  <header class="topbar no-print">
+    <div class="container topbar-inner">
+      <div class="brand-lockup">
+        <div class="logo-orb" aria-hidden="true">
+          <svg viewBox="0 0 64 64" class="logo-mandala-spin">
+            <circle cx="32" cy="32" r="28" fill="none" stroke="url(#goldGrad)" stroke-width="1.6" stroke-dasharray="4 3"/>
+            <polygon points="32,6 54,46 10,46" fill="none" stroke="url(#goldGrad)" stroke-width="1.4"/>
+            <polygon points="32,58 54,18 10,18" fill="none" stroke="url(#goldGrad)" stroke-width="1.4"/>
+            <circle cx="32" cy="32" r="7" fill="url(#goldGrad)" opacity="0.85"/>
+            <defs>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#fde68a"/>
+                <stop offset="100%" stop-color="#f59e0b"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-name">Astro<span class="gold-text">Life</span> <span class="tamil-badge tamil-serif">அஸ்ட்ரோ லைஃப்</span></div>
+          <div class="brand-tagline">திருக்கணித பஞ்சாங்கம் & 100% துல்லிய தமிழ் ஜோதிட மென்பொருள்</div>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <div id="livePanchangPill" class="live-pill" title="இன்றைய பஞ்சாங்கம் (சென்னை)">
+          <span class="pulse-dot"></span>
+          <span id="livePanchangText">இன்றைய நிலை கணிக்கப்படுகிறது...</span>
+        </div>
+
+        <button type="button" id="btnOpenHistory" class="btn btn-ghost btn-sm" title="சேமித்த ஜாதகங்கள்">
+          📜 <span>வரலாறு (<span id="historyCount">0</span>)</span>
+        </button>
+
+        <button type="button" id="btnOpenCustomizer" class="btn btn-ghost btn-sm" title="Header & Footer Settings">
+          🖼️ <span>முகப்பு / அடிக்குறிப்பு</span>
+        </button>
+
+        <button type="button" id="btnToggleTheme" class="btn btn-ghost btn-sm" title="Theme மாற்றவும்">
+          🌓 <span id="themeLabel">Light</span>
+        </button>
+
+        <div id="userSessionGroup" class="user-session-group">
+          <span id="userBadgePill" class="user-pill" title="தற்போதைய பயனர்">👤 <span id="activeUserName">Astrologer</span></span>
+          <button type="button" id="btnSignOut" class="btn btn-danger-ghost btn-sm" title="வெளியேறு (Sign Out)">
+            🚪 <span>வெளியேறு (Sign Out)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main SPA Container -->
+  <main class="container main-shell">
+
+    <!-- SECTION 1: Birth Data Entry Form -->
+    <section id="inputSection" class="hero-input-section no-print">
+      <div class="hero-header-row">
+        <div class="hero-copy">
+          <div class="eyebrow">✦ VSOP87 & ELP2000-82B • லஹிரி திருக்கணிதம் ✦</div>
+          <h1 class="hero-title tamil-serif">துல்லிய தமிழ் ஜாதகம் & வாழ்க்கை கணிப்பு</h1>
+          <p class="hero-desc">
+            பிறந்த தேதி, நேரம் மற்றும் பிறந்த ஊர் விவரங்களை உள்ளிட்டு <strong>"ஜாதகம் கணி"</strong> பொத்தானை அழுத்தவும்.
+            ராசி, நவாம்சம், பஞ்சாங்கம், தசா-புத்தி-அந்தரம், தோஷங்கள், யோகங்கள், கோசார பலன், எண் கணிதம், PDF & WhatsApp பகிர்வு அனைத்தும் ஒரே பக்கத்தில்!
+          </p>
+        </div>
+
+        <!-- Animated Sacred Mandala Ornament -->
+        <div class="hero-mandala-wrap" aria-hidden="true">
+          <svg viewBox="0 0 220 220" class="hero-mandala-svg">
+            <circle cx="110" cy="110" r="102" fill="none" stroke="rgba(251,191,36,0.22)" stroke-width="1" stroke-dasharray="3 5"/>
+            <circle cx="110" cy="110" r="84" fill="none" stroke="rgba(56,189,248,0.25)" stroke-width="1.2"/>
+            <g class="mandala-ring-slow">
+              <circle cx="110" cy="110" r="68" fill="none" stroke="rgba(251,191,36,0.35)" stroke-width="1"/>
+              <circle cx="110" cy="14" r="4" fill="#fbbf24"/>
+              <circle cx="206" cy="110" r="3.5" fill="#38bdf8"/>
+              <circle cx="110" cy="206" r="4" fill="#a78bfa"/>
+              <circle cx="14" cy="110" r="3.5" fill="#ec4899"/>
+            </g>
+            <g class="mandala-ring-rev">
+              <polygon points="110,28 181,151 39,151" fill="none" stroke="rgba(251,191,36,0.45)" stroke-width="1.2"/>
+              <polygon points="110,192 181,69 39,69" fill="none" stroke="rgba(167,139,250,0.45)" stroke-width="1.2"/>
+            </g>
+            <text x="110" y="116" text-anchor="middle" fill="#fbbf24" font-size="28" class="tamil-serif">ॐ</text>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Birth Input Glass Card -->
+      <form id="astroForm" class="glass-card form-card" novalidate>
+        <div class="form-card-top">
+          <h2 class="section-heading tamil-serif">📝 பிறப்பு விவரங்கள் (Birth Details)</h2>
+          <div class="preset-pills">
+            <button type="button" id="btnPresetToday" class="chip-btn">📅 இன்றைய நேரம் (இப்போது)</button>
+            <button type="button" id="btnPresetSample" class="chip-btn">🌟 மாதிரி ஜாதகம் (Sample)</button>
+            <button type="button" id="btnResetForm" class="chip-btn">↺ அழி (Reset)</button>
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <!-- Name & Gender -->
+          <div class="field-group span-2">
+            <label for="inpName">பெயர் (Full Name) *</label>
+            <input type="text" id="inpName" placeholder="எ.கா. கார்த்திக் சுப்ரமணியன் / Karthik S" required />
+          </div>
+
+          <div class="field-group">
+            <label for="inpGender">பாலினம் (Gender)</label>
+            <select id="inpGender">
+              <option value="male">ஆண் (Male)</option>
+              <option value="female">பெண் (Female)</option>
+              <option value="other">மற்றவை (Other)</option>
+            </select>
+          </div>
+
+          <!-- Date & Time -->
+          <div class="field-group">
+            <label for="inpDate">பிறந்த தேதி (Date of Birth) *</label>
+            <input type="date" id="inpDate" required />
+          </div>
+
+          <div class="field-group">
+            <label for="inpHour">பிறந்த நேரம் — மணி:நிமிடம்:விநாடி *</label>
+            <div class="time-row">
+              <select id="inpHour12" aria-label="Hour">
+                <option value="1">01</option><option value="2">02</option><option value="3">03</option>
+                <option value="4">04</option><option value="5">05</option><option value="6">06</option>
+                <option value="7">07</option><option value="8">08</option><option value="9">09</option>
+                <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+              </select>
+              <span>:</span>
+              <input type="number" id="inpMinute" min="0" max="59" value="30" aria-label="Minute" />
+              <span>:</span>
+              <input type="number" id="inpSecond" min="0" max="59" value="0" aria-label="Second" />
+              <select id="inpAmPm" aria-label="AM or PM">
+                <option value="AM">AM (காலை)</option>
+                <option value="PM">PM (மாலை/இரவு)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Ayanamsa & Node -->
+          <div class="field-group">
+            <label for="inpAyanamsa">அயனாம்சம் & ராகு/கேது கணிப்பு</label>
+            <div class="dual-select">
+              <select id="inpAyanamsa">
+                <option value="lahiri" selected>லஹிரி / சித்ராபக்ஷம் (Thirukanitha)</option>
+                <option value="kp">கே.பி (Krishnamurti KP)</option>
+                <option value="raman">பி.வி. ராமன் (Raman)</option>
+              </select>
+              <select id="inpNodeType">
+                <option value="true" selected>True ராகு/கேது (ஸ்புடம்)</option>
+                <option value="false">Mean ராகு/கேது (சராசரி)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Location Prefill Divider -->
+        <div class="form-subdivider">
+          <span>📍 பிறந்த இடம் — நாடு, மாநிலம், மாவட்டம் (Auto Prefill Lat/Lon/Timezone)</span>
+          <button type="button" id="btnUseGPS" class="chip-btn chip-accent">📡 தற்போதைய இடம் (GPS)</button>
+        </div>
+
+        <div class="form-grid">
+          <!-- Instant Search Box -->
+          <div class="field-group span-2 search-wrap">
+            <label for="inpLocSearch">விரைவு ஊர் தேடல் (Search City / District)</label>
+            <input type="text" id="inpLocSearch" placeholder="ஊர் பெயரை தட்டச்சு செய்க... (எ.கா. Madurai, Coimbatore, Jaffna, Dubai, Singapore)" autocomplete="off" />
+            <div id="locSearchResults" class="search-dropdown hidden"></div>
+          </div>
+
+          <div class="field-group">
+            <label for="selCountry">நாடு (Country) *</label>
+            <select id="selCountry"></select>
+          </div>
+
+          <div class="field-group">
+            <label for="selState">மாநிலம் / மாகாணம் (State) *</label>
+            <select id="selState"></select>
+          </div>
+
+          <div class="field-group">
+            <label for="selDistrict">மாவட்டம் / நகரம் (District / City) *</label>
+            <select id="selDistrict"></select>
+          </div>
+
+          <div class="field-group">
+            <label>அட்சரேகை / தீர்க்கரேகை / நேர மண்டலம் (Auto-Prefilled)</label>
+            <div class="coord-row">
+              <input type="number" step="0.0001" id="inpLat" title="Latitude (North +)" placeholder="Lat" required />
+              <input type="number" step="0.0001" id="inpLon" title="Longitude (East +)" placeholder="Lon" required />
+              <input type="number" step="0.5" id="inpTz" title="UTC Offset (Hours)" placeholder="UTC" required />
+            </div>
+          </div>
+        </div>
+
+        <div id="formError" class="form-error hidden" role="alert"></div>
+
+        <div class="generate-bar">
+          <button type="submit" id="btnGenerate" class="btn btn-primary btn-generate">
+            <span class="btn-glow"></span>
+            <span class="btn-label">✨ ஜாதகம் கணி / Generate 100% Accurate Horoscope</span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- Orbital Animation Loader (Briefly shown on Generate) -->
+    <div id="calcOverlay" class="calc-overlay hidden no-print" aria-hidden="true">
+      <div class="orbit-loader">
+        <div class="orbit-sun">☉</div>
+        <div class="orbit-ring r1"><span class="planet p1">☽</span></div>
+        <div class="orbit-ring r2"><span class="planet p2">♂</span></div>
+        <div class="orbit-ring r3"><span class="planet p3">♃</span></div>
+      </div>
+      <div class="calc-text tamil-serif">கிரக நிலைகள் & தசா புத்திகள் கணிக்கப்படுகின்றன...</div>
+    </div>
+
+    <!-- SECTION 2: Generated Horoscope Dashboard (Hidden until Generate is clicked) -->
+    <section id="resultSection" class="result-section hidden">
+
+      <!-- Sticky Action Toolbar (Print, WhatsApp, Copy, Customizer) -->
+      <div class="action-toolbar glass-card no-print">
+        <div class="toolbar-left">
+          <button type="button" id="btnBackToEdit" class="btn btn-ghost btn-sm">✏️ விவரம் திருத்து</button>
+          <button type="button" id="btnViewAllToggle" class="btn btn-ghost btn-sm" title="அனைத்து பகுதிகளையும் ஒரே பக்கத்தில் காண்க">
+            📑 <span id="viewAllLabel">முழு பார்வை (All)</span>
+          </button>
+        </div>
+
+        <div class="toolbar-right">
+          <div class="wa-input-group">
+            <input type="tel" id="inpWhatsAppPhone" placeholder="+91 9876543210 (விருப்பம்)" title="WhatsApp எண் (Optional)" />
+            <button type="button" id="btnSendWhatsApp" class="btn btn-whatsapp">
+              <span>📲 WhatsApp அனுப்பு</span>
+            </button>
+          </div>
+
+          <button type="button" id="btnCopySummary" class="btn btn-ghost btn-sm" title="WhatsApp / உரையை நகலெடு">
+            📋 நகலெடு
+          </button>
+
+          <button type="button" id="btnCustomizeFromToolbar" class="btn btn-ghost btn-sm">
+            🖼️ Header/Footer
+          </button>
+
+          <button type="button" id="btnA4Preview" class="btn btn-ghost btn-sm" title="A4 ஒற்றைப் பக்க முன்னோட்டம்">
+            📄 <span id="a4PreviewLabel">A4 ஒற்றை பக்கம்</span>
+          </button>
+
+          <button type="button" id="btnPrintPDF" class="btn btn-gold">
+            🖨️ A4 Print / Export PDF
+          </button>
+        </div>
+      </div>
+
+      <!-- Report Printable Container -->
+      <div id="printableReport" class="printable-report">
+        <!-- Dedicated All-Details Single-Page A4 Print Sheet (Shown in A4 Preview & Print/PDF) -->
+        <div id="a4SingleSheet" class="a4-single-sheet hidden"></div>
+
+        <!-- Custom Header Banner (Editable via Customizer) -->
+        <div id="reportCustomHeader" class="brand-banner-header"></div>
+
+        <!-- Native Identity Strip -->
+        <div id="nativeBanner" class="glass-card native-banner"></div>
+
+        <!-- Dashboard Tab Navigation (Hidden in Print & All-View) -->
+        <nav id="dashboardTabs" class="dash-tabs no-print" role="tablist">
+          <button type="button" class="dash-tab active" data-tab="overview">🧭 சுருக்கம் & கட்டம்</button>
+          <button type="button" class="dash-tab" data-tab="planets">🪐 கிரக நிலை & பாவங்கள்</button>
+          <button type="button" class="dash-tab" data-tab="dasa">⏳ தசா - புத்தி - அந்தரம்</button>
+          <button type="button" class="dash-tab" data-tab="dosha">🛡️ தோஷம் & யோகம்</button>
+          <button type="button" class="dash-tab" data-tab="predictions">🔮 விரிவான பலன்கள் & கோசாரம்</button>
+          <button type="button" class="dash-tab" data-tab="extra">🔢 எண் கணிதம் & பொருத்தம்</button>
+        </nav>
+
+        <!-- TAB 1: Overview, Panchangam, Rasi & Navamsa Charts & Cosmic Wheel -->
+        <div class="tab-panel active" data-panel="overview">
+          <div id="kpiGrid" class="kpi-grid"></div>
+
+          <div class="charts-layout">
+            <div class="glass-card chart-card">
+              <div class="card-head">
+                <h3 class="tamil-serif">ராசி கட்டம் (Rasi Chart - D1)</h3>
+                <span class="card-sub">லக்னம் & 9 கிரகங்கள்</span>
+              </div>
+              <div id="rasiChartBox"></div>
+              <div class="chart-legend">
+                <span><strong>லக்</strong> = லக்னம்</span>
+                <span><strong>(வ)</strong> = வக்ரம்</span>
+                <span><strong>(அ)</strong> = அஸ்தமனம்</span>
+                <span><strong>↑</strong> = உச்சம்</span>
+                <span><strong>↓</strong> = நீசம்</span>
+                <span><strong>★</strong> = ஆட்சி/மூல.</span>
+              </div>
+            </div>
+
+            <div class="glass-card chart-card">
+              <div class="card-head">
+                <h3 class="tamil-serif">நவாம்ச கட்டம் (Navamsa - D9)</h3>
+                <span class="card-sub">திருமண & நுண் பலம்</span>
+              </div>
+              <div id="navamsaChartBox"></div>
+              <div class="chart-legend">
+                <span>நவாம்சம் கிரகங்களின் உள்வலிமையைக் காட்டும்</span>
+              </div>
+            </div>
+
+            <div class="glass-card chart-card wheel-card no-print">
+              <div class="card-head">
+                <h3 class="tamil-serif">விண்வெளி சக்கரம் (Sidereal Wheel)</h3>
+                <span class="card-sub">துல்லிய பாகை வரைபடம்</span>
+              </div>
+              <div id="cosmicWheelBox" class="cosmic-wheel-wrap"></div>
+            </div>
+          </div>
+
+          <div class="glass-card panchangam-card">
+            <h3 class="card-section-title tamil-serif">📆 பிறந்த நாள் பஞ்சாங்கம் & கால விவரம் (Panchangam)</h3>
+            <div id="panchangamGrid" class="panchangam-grid"></div>
+          </div>
+
+          <div class="glass-card nakshatra-traits-card">
+            <h3 class="card-section-title tamil-serif">🌟 நட்சத்திர குணாதிசயங்கள் & நாம எழுத்துக்கள்</h3>
+            <div id="nakshatraTraitsGrid" class="traits-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 2: Planetary Positions & 12 Bhavas -->
+        <div class="tab-panel" data-panel="planets">
+          <div class="glass-card">
+            <h3 class="card-section-title tamil-serif">🪐 கிரக பாதசாரம் & வலிமை அட்டவணை (Planetary Positions & Dignity)</h3>
+            <div class="table-responsive">
+              <table class="astro-table" id="grahaTable">
+                <thead>
+                  <tr>
+                    <th>கிரகம் (Planet)</th>
+                    <th>ராசி (Rasi)</th>
+                    <th>பாகை (Degree)</th>
+                    <th>நட்சத்திரம் & பாதம்</th>
+                    <th>பாவம்</th>
+                    <th>நவாம்சம்</th>
+                    <th>நிலை / பலம் (Dignity)</th>
+                    <th>குறிப்பு</th>
+                  </tr>
+                </thead>
+                <tbody id="grahaTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="glass-card">
+            <h3 class="card-section-title tamil-serif">🏛️ பன்னிரண்டு பாவக ஆய்வு (12 Bhava Analysis)</h3>
+            <div id="bhavaGrid" class="bhava-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 3: Vimshottari Dasa, Bhukti, Antardasa -->
+        <div class="tab-panel" data-panel="dasa">
+          <div id="currentDasaBanner" class="glass-card current-dasa-banner"></div>
+          <div class="glass-card">
+            <div class="card-head">
+              <h3 class="tamil-serif">⏳ விம்ஷோத்தரி மகா தசை - புத்தி - அந்தரம் (120 ஆண்டுகள்)</h3>
+              <span class="card-sub">மகா தசையை கிளிக் செய்து புத்தி & அந்தரத்தைப் பார்க்கவும்</span>
+            </div>
+            <div id="dasaAccordion" class="dasa-accordion"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: Dosha & Yoga Analysis -->
+        <div class="tab-panel" data-panel="dosha">
+          <div class="glass-card">
+            <h3 class="card-section-title tamil-serif">🛡️ தோஷ ஆய்வு (Dosha Analysis)</h3>
+            <div id="doshaGrid" class="dosha-grid"></div>
+          </div>
+
+          <div class="glass-card">
+            <h3 class="card-section-title tamil-serif">👑 ஜாதக சிறப்பு யோகங்கள் (Special Vedic Yogas)</h3>
+            <div id="yogasGrid" class="yogas-grid"></div>
+          </div>
+        </div>
+
+        <!-- TAB 5: Deep Predictions, Gochara, Lucky & Remedies -->
+        <div class="tab-panel" data-panel="predictions">
+          <div class="glass-card">
+            <h3 class="card-section-title tamil-serif">🔮 விரிவான வாழ்க்கை பலன்கள் (Deep Life Predictions)</h3>
+            <div id="predictionsGrid" class="predictions-grid"></div>
+          </div>
+
+          <div class="glass-card">
+            <h3 class="card-section-title tamil-serif">🌌 இன்றைய கோசார பலன் (Live Transit / Gochara)</h3>
+            <div id="gocharaGrid" class="gochara-grid"></div>
+          </div>
+
+          <div class="two-col-grid">
+            <div class="glass-card">
+              <h3 class="card-section-title tamil-serif">💎 அதிர்ஷ்ட விவரங்கள் (Lucky Attributes)</h3>
+              <div id="luckyGrid" class="lucky-grid"></div>
+            </div>
+            <div class="glass-card">
+              <h3 class="card-section-title tamil-serif">🙏 எளிய பரிகாரங்கள் (Remedies)</h3>
+              <ul id="remediesList" class="remedies-list"></ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 6: Numerology & 10-Porutham Marriage Matching -->
+        <div class="tab-panel" data-panel="extra">
+          <div class="glass-card">
+            <h3 class="card-section-title tamil-serif">🔢 எண் கணித பலன் (Numerology)</h3>
+            <div id="numerologyGrid" class="numerology-grid"></div>
+          </div>
+
+          <div class="glass-card no-print-compact">
+            <h3 class="card-section-title tamil-serif">💍 உடனடி திருமணப் பொருத்தம் (10 Porutham Checker)</h3>
+            <p class="card-sub-desc">ஜாதகரின் நட்சத்திரம் தானாகவே நிரப்பப்பட்டுள்ளது. மணமகள் / மணமகன் நட்சத்திரத்தைத் தேர்ந்தெடுத்து 10 பொருத்தங்களைச் சரிபார்க்கவும்.</p>
+            <div class="porutham-controls">
+              <div class="field-group">
+                <label for="porGirlNak">பெண் நட்சத்திரம் & ராசி</label>
+                <div class="dual-select">
+                  <select id="porGirlNak"></select>
+                  <select id="porGirlRasi"></select>
+                </div>
+              </div>
+              <div class="field-group">
+                <label for="porBoyNak">ஆண் நட்சத்திரம் & ராசி</label>
+                <div class="dual-select">
+                  <select id="porBoyNak"></select>
+                  <select id="porBoyRasi"></select>
+                </div>
+              </div>
+              <button type="button" id="btnCalcPorutham" class="btn btn-primary">💞 பொருத்தம் பார்</button>
+            </div>
+            <div id="poruthamResult" class="porutham-result"></div>
+          </div>
+        </div>
+
+        <!-- Custom Footer Banner (Editable via Customizer) -->
+        <div id="reportCustomFooter" class="brand-banner-footer"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: Header & Footer Customizer -->
+  <div id="customizerModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="custModalTitle">
+    <div class="modal-card glass-card">
+      <div class="modal-head">
+        <h2 id="custModalTitle" class="tamil-serif">🖼️ Header & Footer வடிவமைப்பு (Customise)</h2>
+        <button type="button" class="modal-close" data-close-modal="customizerModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-grid">
+          <div class="field-group span-2">
+            <label for="custCenterName">ஜோதிட நிலையம் / தலைப்பு பெயர் (Header Title)</label>
+            <input type="text" id="custCenterName" />
+          </div>
+          <div class="field-group span-2">
+            <label for="custSubtitle">துணைத் தலைப்பு (Subtitle / Tagline)</label>
+            <input type="text" id="custSubtitle" />
+          </div>
+          <div class="field-group">
+            <label for="custAstrologer">ஜோதிடர் பெயர் (Astrologer Name)</label>
+            <input type="text" id="custAstrologer" />
+          </div>
+          <div class="field-group">
+            <label for="custPhone">தொலைபேசி / WhatsApp எண்</label>
+            <input type="text" id="custPhone" />
+          </div>
+          <div class="field-group">
+            <label for="custEmail">மின்னஞ்சல் / இணையதளம்</label>
+            <input type="text" id="custEmail" />
+          </div>
+          <div class="field-group">
+            <label for="custAddress">முகவரி (Address)</label>
+            <input type="text" id="custAddress" />
+          </div>
+
+          <!-- Header Image Upload -->
+          <div class="field-group">
+            <label for="custHeaderImgFile">Header Logo / Banner படம் (Upload Image)</label>
+            <input type="file" id="custHeaderImgFile" accept="image/*" />
+            <div class="img-preview-row">
+              <img id="custHeaderPreview" class="thumb-preview hidden" alt="Header preview" />
+              <button type="button" id="btnClearHeaderImg" class="chip-btn">நீக்கு</button>
+              <label class="inline-range">அளவு: <input type="range" id="custHeaderSize" min="36" max="120" value="64" /></label>
+            </div>
+          </div>
+
+          <!-- Footer Image Upload -->
+          <div class="field-group">
+            <label for="custFooterImgFile">Footer Seal / QR / கையொப்பப் படம்</label>
+            <input type="file" id="custFooterImgFile" accept="image/*" />
+            <div class="img-preview-row">
+              <img id="custFooterPreview" class="thumb-preview hidden" alt="Footer preview" />
+              <button type="button" id="btnClearFooterImg" class="chip-btn">நீக்கு</button>
+              <label class="inline-range">அளவு: <input type="range" id="custFooterSize" min="32" max="110" value="56" /></label>
+            </div>
+          </div>
+
+          <div class="field-group span-2">
+            <label for="custFooterNote">அடிக்குறிப்பு வாழ்த்து / குறிப்பு (Footer Blessing / Note)</label>
+            <input type="text" id="custFooterNote" />
+          </div>
+
+          <div class="field-group span-2">
+            <label class="checkbox-label">
+              <input type="checkbox" id="custShowBranding" checked />
+              <span>ஜாதக அறிக்கை & PDF-ல் Header / Footer காண்பிக்கவும்</span>
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="btnResetBranding" class="btn btn-ghost">↺ இயல்புநிலை (Default)</button>
+        <button type="button" id="btnSaveBranding" class="btn btn-primary">💾 சேமி & பொருத்து</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Saved Horoscopes History -->
+  <div id="historyModal" class="modal-backdrop hidden no-print" role="dialog" aria-modal="true" aria-labelledby="histModalTitle">
+    <div class="modal-card glass-card modal-sm">
+      <div class="modal-head">
+        <h2 id="histModalTitle" class="tamil-serif">📜 சேமித்த ஜாதகங்கள்</h2>
+        <button type="button" class="modal-close" data-close-modal="historyModal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="historyList" class="history-list"></div>
+      </div>
+      <div class="modal-foot">
+        <button type="button" id="btnClearHistory" class="btn btn-ghost">🗑 அனைத்தும் அழி</button>
+        <button type="button" class="btn btn-primary" data-close-modal="historyModal">மூடு</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Sign In Screen (Shown after Sign Out) -->
+  <div id="authOverlay" class="auth-overlay hidden no-print" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+    <div class="auth-card glass-card">
+      <div class="auth-logo">ॐ</div>
+      <h2 id="authTitle" class="tamil-serif">AstroLife — உள்நுழைவு (Sign In)</h2>
+      <p class="auth-sub">தங்கள் ஜோதிட மையம் அல்லது தனிப்பட்ட கணக்கில் பாதுகாப்பாக உள்நுழையவும்.</p>
+      <form id="authForm" class="auth-form">
+        <div class="field-group">
+          <label for="authUserName">பயனர் / ஜோதிடர் பெயர் (User Name) *</label>
+          <input type="text" id="authUserName" value="Astrologer" placeholder="எ.கா. ஸ்ரீ அபிராமி ஜோதிடர்" required />
+        </div>
+        <div class="field-group">
+          <label for="authPin">கடவுச்சொல் / PIN (விருப்பம்)</label>
+          <input type="password" id="authPin" placeholder="•••• (Optional)" />
+        </div>
+        <div class="auth-actions">
+          <button type="submit" id="btnSignIn" class="btn btn-primary" style="width:100%">🔓 உள்நுழைக (Sign In)</button>
+          <button type="button" id="btnGuestSignIn" class="btn btn-ghost" style="width:100%">⚡ விரைவு உள்நுழைவு (Guest Access)</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast hidden no-print" role="status"></div>
+
+  <!-- Application Scripts (order matters; works cleanly on both HTTP & file://) -->
+  <script src="data/locations.js?v=20261215"></script>
+  <script src="data/astroData.js?v=20261215"></script>
+  <script src="engine/ephemeris.js?v=20261215"></script>
+  <script src="engine/vedic.js?v=20261215"></script>
+  <script src="ui/charts.js?v=20261215"></script>
+  <script src="ui/customizer.js?v=20261215"></script>
+  <script src="ui/sharePrint.js?v=20261215"></script>
+  <script src="ui/app.js?v=20261215"></script>
+</body>
+</html>
