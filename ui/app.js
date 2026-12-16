@@ -1120,10 +1120,13 @@
       applySessionUI(res.session);
       showToast(`நல்வரவு ${res.session.userName}!`);
     });
-    $('btnFillDefaultAdmin').addEventListener('click', () => {
-      $('authUserName').value = 'admin';
-      $('authPin').value = 'admin123';
-    });
+    const fillDefaultBtn = $('btnFillDefaultAdmin');
+    if (fillDefaultBtn) {
+      fillDefaultBtn.addEventListener('click', () => {
+        $('authUserName').value = 'admin';
+        $('authPin').value = 'admin123';
+      });
+    }
 
     // Admin Dashboard Bindings (Admin Side Only)
     $('btnOpenAdmin').addEventListener('click', () => {
