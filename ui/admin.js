@@ -71,7 +71,7 @@
         id: 'usr_admin_1',
         username: 'admin',
         fullName: 'தலைமை நிர்வாகி (Admin)',
-        passwordHash: hashPassword('Star@9900'),
+        passwordHash: hashPassword('admin123'),
         role: 'admin',
         status: 'active',
         permissions: { ...ROLE_PRESETS.admin.perms },
